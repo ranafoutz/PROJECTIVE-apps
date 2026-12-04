@@ -33,6 +33,7 @@
 <style>
 *{-webkit-tap-highlight-color:transparent}
 body.wait main{visibility:hidden}
+  #riso{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
   /* sites ouverts dans le lanceur (app installée) : plein écran, sans aucun bouton */
   #frm{position:fixed;inset:0;z-index:50;background:#fff}
   #frm[hidden]{display:none}
@@ -173,6 +174,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 </style>
 </head>
 <body>
+<canvas id="riso" aria-hidden="true"></canvas>
 <main id="main"></main>
 <nav class="pager" id="pager" aria-hidden="true"></nav>
 <div id="frm" hidden><div id="edge" aria-hidden="true"></div></div>
@@ -472,6 +474,60 @@ if(sb){
     clearTimeout(t); render(); show();
   }).catch(e=>{ console.warn('Lecture Supabase impossible', e); clearTimeout(t); render(); show(); });
 } else render();
+</script>
+<script>
+/* ===== Fond « risographie » =====
+   Calculé à la taille exacte de l'écran : aucun motif répété, quel que soit l'écran.
+   Encre verte posée sur papier : légères variations de densité (taches), grain fin,
+   et petits points de papier qui ressortent là où l'encre a moins pris. */
+(function(){
+  const cv=document.getElementById('riso'); if(!cv) return;
+  const INK=[130,165,108], PAPER=[236,240,226];   // vert Projective, papier légèrement crème
+  let cw=0, ch=0;
+  // bruit déterministe (même texture à chaque ouverture)
+  const h=(x,y,s)=>{ let n=(x*374761393 + y*668265263 + s*982451653)|0; n=(n^(n>>>13))*1274126177|0; return ((n^(n>>>16))>>>0)/4294967295; };
+  const sm=t=>t*t*(3-2*t);
+  function vnoise(x,y,cell,s){ // bruit doux, interpolé
+    const gx=x/cell, gy=y/cell, x0=Math.floor(gx), y0=Math.floor(gy), fx=sm(gx-x0), fy=sm(gy-y0);
+    const a=h(x0,y0,s), b=h(x0+1,y0,s), c=h(x0,y0+1,s), d=h(x0+1,y0+1,s);
+    return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy;
+  }
+  function draw(){
+    let dpr=Math.min(window.devicePixelRatio||1,2);
+    let W=Math.ceil(innerWidth*1.08), H=Math.ceil(innerHeight*1.08);   // marge : pas de recalcul quand la barre Safari bouge
+    if(W*H*dpr*dpr>5e6) dpr=Math.sqrt(5e6/(W*H));                     // grands écrans : on plafonne le calcul
+    const w=Math.ceil(W*dpr), hh=Math.ceil(H*dpr);
+    cv.width=w; cv.height=hh; cv.style.width=W+'px'; cv.style.height=H+'px';
+    cw=innerWidth; ch=innerHeight;
+    const ctx=cv.getContext('2d'), img=ctx.createImageData(w,hh), px=img.data;
+    const k=1/dpr, clump=Math.max(1,Math.round(1.6*dpr));
+    // grandes zones de densité calculées en basse résolution puis lissées
+    const S=8, lw=Math.ceil(w/S)+2, lh=Math.ceil(hh/S)+2, low=new Float32Array(lw*lh);
+    for(let j=0;j<lh;j++) for(let i=0;i<lw;i++){
+      let X=i*S*k, Y=j*S*k;
+      const wx=vnoise(X,Y,170,11)-0.5, wy=vnoise(X,Y,170,12)-0.5; X+=120*wx; Y+=120*wy;              // déformation : pas de formes carrées
+      low[j*lw+i]=0.55*vnoise(X,Y,230,1)+0.33*vnoise(X,Y*1.7,70,2)+0.12*vnoise(X*0.6,Y*2.5,22,3);   // un peu étirées, comme un passage de rouleau
+    }
+    let p=0;
+    for(let y=0;y<hh;y++){
+      const fy=y/S, j0=fy|0, ty=fy-j0;
+      for(let x=0;x<w;x++){
+        const fx=x/S, i0=fx|0, tx=fx-i0, o=j0*lw+i0;
+        const L=(low[o]*(1-tx)+low[o+1]*tx)*(1-ty)+(low[o+lw]*(1-tx)+low[o+lw+1]*tx)*ty;
+        // grain : petites fibres en biais + amas + poussière
+        const g=0.35*h(((x+y)/(clump*2.2))|0,((x-y)/clump)|0,7)+0.35*h(((x-y*0.6)/(clump*1.8))|0,(y/clump)|0,8)+0.30*h(x,y,9);
+        const dens=0.66+0.26*L;                                          // couverture d'encre (moins d'encre = plus de papier visible)
+        let sp=(g-dens)/0.10; sp=sp<0?0:sp>1?1:sp;                       // points de papier
+        const sh=1.04-0.09*L+0.03*(h(x>>1,y>>1,5)-0.5);                  // nuance de l'encre
+        for(let c=0;c<3;c++){ const ink=INK[c]*sh; px[p+c]=ink+(PAPER[c]-ink)*sp*0.85; }
+        px[p+3]=255; p+=4;
+      }
+    }
+    ctx.putImageData(img,0,0);
+  }
+  draw();
+  let t; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(()=>{ if(innerWidth>cw*1.05||innerHeight>ch*1.05||innerWidth<cw*0.7) draw(); },250); });
+})();
 </script>
 </body>
 </html>
