@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projective — Lanceur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --vert:#82a56c; --noir:#111; --violet:#4b2a7b; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--vert);font-family:Archivo,system-ui,sans-serif;color:var(--noir);
+    display:flex;flex-direction:column;min-height:100vh;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  main{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(24px,6vw,110px);
+    flex-wrap:wrap;padding:60px 24px 40px}
+  .group{display:flex;flex-direction:column;align-items:center;width:300px}
+  .group h2{font-weight:800;font-size:clamp(24px,2.6vw,34px);line-height:1.05;text-align:center;
+    margin:0 0 22px;min-height:2.1em;display:flex;align-items:flex-end;text-transform:uppercase;letter-spacing:.01em}
+
+  .tile{position:relative;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation;color:inherit;text-decoration:none;font:inherit;-webkit-user-drag:none}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .disc{display:block;border-radius:50%;overflow:hidden;background:#f6eef3;border:3px solid var(--noir);
+    box-shadow:7px 7px 0 var(--noir);transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s}
+  .disc img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);pointer-events:none}
+  .app .disc{width:200px;height:200px}
+  .app:hover .disc{transform:translate(-3px,-6px) rotate(-3deg);box-shadow:10px 12px 0 var(--noir)}
+
+  .mods{display:flex;justify-content:center;gap:22px;margin-top:-26px;position:relative;z-index:2;flex-wrap:wrap}
+  .mod{display:flex;flex-direction:column;align-items:center;width:78px}
+  .mod:nth-child(even){margin-top:30px}
+  .mod .disc{width:66px;height:66px;border-width:2px;box-shadow:3px 3px 0 var(--noir)}
+  .mod:hover .disc{transform:translateY(-5px) scale(1.08) rotate(4deg);box-shadow:4px 7px 0 var(--noir)}
+  .mod .lbl{font-size:14px;font-weight:500;text-align:center;line-height:1.2;margin-top:10px;
+    opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
+  .mod:hover .lbl,.mod:focus-visible .lbl{opacity:1;transform:none}
+  @media (hover:none){.mod .lbl{opacity:1;transform:none}}
+
+  .add{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(0,0,0,.45);background:none;
+    color:rgba(0,0,0,.55);font-size:20px;cursor:pointer;align-self:center;opacity:0;transition:opacity .2s;margin-top:16px}
+  .group:hover .add{opacity:1}
+  @media (hover:none){.add{opacity:.6}}
+
+  .tile.nolink .disc{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  /* barre d'appui long */
+  .press{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:80%;min-width:60px;height:8px;
+    background:rgba(255,255,255,.6);border:2px solid var(--noir);border-radius:6px;overflow:hidden;
+    opacity:0;transition:opacity .2s;z-index:5}
+  .press.show{opacity:1}
+  .press i{display:block;height:100%;width:0;background:var(--violet)}
+  .mod .press{bottom:auto;top:58px}
+  .app .press{bottom:auto;top:48%;width:70%;height:10px}
+
+  footer{display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 22px}
+  .tools{display:flex;gap:8px;opacity:.55;transition:opacity .2s}
+  .tools:hover{opacity:1}
+  .tools button{font:500 12px Archivo,sans-serif;background:rgba(255,255,255,.35);border:1.5px solid var(--noir);
+    border-radius:20px;padding:5px 11px;cursor:pointer}
+  .brand{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--violet);
+    font-weight:500;letter-spacing:.22em;font-size:22px}
+  .hint{font-size:11px;opacity:.6;letter-spacing:0;color:var(--noir);text-align:right}
+
+  /* modale */
+  dialog{border:3px solid var(--noir);border-radius:18px;box-shadow:8px 8px 0 var(--noir);padding:26px;
+    width:min(420px,92vw);font-family:Archivo,sans-serif;background:#fbf7f2}
+  dialog::backdrop{background:rgba(30,45,25,.55)}
+  dialog h3{margin:0 0 16px;font-weight:800;font-size:20px}
+  .prev{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+  .prev .disc{width:84px;height:84px;flex:none;box-shadow:4px 4px 0 var(--noir)}
+  label{display:block;font-size:12px;font-weight:500;margin:10px 0 4px;opacity:.75}
+  input[type=text],input[type=url]{width:100%;font:15px Archivo,sans-serif;padding:9px 11px;border:2px solid var(--noir);
+    border-radius:10px;background:#fff;-webkit-user-select:text;user-select:text}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .row button,.filebtn{font:500 14px Archivo,sans-serif;padding:9px 14px;border:2px solid var(--noir);border-radius:10px;
+    background:#fff;cursor:pointer}
+  .row .ok{background:var(--vert);font-weight:800}
+  .row .del{margin-right:auto;color:#a1262b}
+  .filebtn input{display:none}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<footer>
+  <div class="tools">
+    <button id="exp" title="Copie la config (JSON) pour la sauvegarder ou la transférer">Exporter</button>
+    <button id="imp" title="Charger un fichier .json (coller l'export dans un fichier texte)">Importer</button>
+    <button id="rst">Réinitialiser</button>
+    <input type="file" id="impFile" accept="application/json" hidden>
+  </div>
+  <div class="brand">PROJECTIVE<span class="hint">appui long 15 s sur une vignette pour la modifier</span></div>
+</footer>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle">Modifier</h3>
+  <div class="prev"><span class="disc"><img id="pImg" alt=""></span>
+    <label class="filebtn">Changer l'image…<input type="file" id="pFile" accept="image/*"></label></div>
+  <label for="fTitle">Titre</label><input type="text" id="fTitle">
+  <label for="fUrl">Lien</label><input type="url" id="fUrl" placeholder="https://…">
+  <label for="fImg">…ou URL d'image</label><input type="url" id="fImg" placeholder="https://…/image.png">
+  <div class="row">
+    <button class="del" id="bDel">Supprimer</button>
+    <button id="bCancel">Annuler</button>
+    <button class="ok" id="bOk">Enregistrer</button>
+  </div>
+</dialog>
+
+<script>
+const IMG = {"album": "img/album.jpg", "bdd": "img/bdd.jpg", "hebdo": "img/hebdo.jpg", "pdc1": "img/pdc1.jpg", "pdc2": "img/pdc2.jpg", "pdc3": "img/pdc3.jpg", "pjv": "img/pjv.jpg", "plannif": "img/plannif.jpg", "pointage": "img/pointage.jpg", "postures": "img/postures.jpg", "rse": "img/rse.jpg", "stacking": "img/stacking.jpg"};
+const DEFAULT = [
+  {id:'g1', title:'Plannif BE', url:'', img:IMG.plannif, mods:[
+    {title:'Plans de charge', url:'', img:IMG.pdc1},
+    {title:'Planning hebdo', url:'', img:IMG.hebdo},
+    {title:'Plans de charge', url:'', img:IMG.pdc2}]},
+  {id:'g2', title:'Base de données', url:'', img:IMG.bdd, mods:[
+    {title:'Bibliothèque PJV', url:'', img:IMG.pjv},
+    {title:'Pointage présence', url:'', img:IMG.pointage},
+    {title:'Eval RSE', url:'', img:IMG.rse}]},
+  {id:'g3', title:'Programmation stacking', url:'https://stacking-projective.lovable.app', img:IMG.stacking, mods:[
+    {title:'Album photo', url:'', img:IMG.album},
+    {title:'Postures de travail', url:'', img:IMG.postures},
+    {title:'Plans de charge', url:'', img:IMG.pdc3}]}
+];
+const KEY='projective-lanceur-v1';
+/* Supabase (optionnel) : renseigner l'URL et la clé publique pour partager la config entre postes */
+const SB_URL='';   // ex : https://xxxx.supabase.co
+const SB_KEY='';   // clé publique (anon / publishable)
+const sb = SB_URL && SB_KEY;
+async function sbLoad(){
+  const r=await fetch(SB_URL+'/rest/v1/lanceur_config?id=eq.1&select=data',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+  const j=await r.json(); return j[0]?.data || null;
+}
+async function sbSave(d){
+  await fetch(SB_URL+'/rest/v1/lanceur_config',{method:'POST',
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},
+    body:JSON.stringify({id:1,data:d,updated_at:new Date().toISOString()})});
+}
+const BLANK='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#f6dbe8"/></svg>');
+let data;
+try{ data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(DEFAULT); }catch(e){ data = structuredClone(DEFAULT); }
+const save=()=>{
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){ console.warn('Sauvegarde locale impossible', e); }
+  if(sb) sbSave(data).catch(e=>console.warn('Sauvegarde Supabase impossible', e));
+};
+
+const main=document.getElementById('main');
+function render(){
+  main.innerHTML='';
+  data.forEach((g,gi)=>{
+    const el=document.createElement('section'); el.className='group';
+    el.innerHTML=`<h2>${esc(g.title)}</h2>`;
+    el.appendChild(tile(g,'app',{gi}));
+    const mods=document.createElement('div'); mods.className='mods';
+    g.mods.forEach((m,mi)=>mods.appendChild(tile(m,'mod',{gi,mi})));
+    el.appendChild(mods);
+    const add=document.createElement('button'); add.className='add'; add.title='Ajouter un module'; add.textContent='+';
+    add.onclick=()=>{ g.mods.push({title:'Nouveau module',url:'',img:''}); save(); render(); openEdit({gi,mi:g.mods.length-1}); };
+    el.appendChild(add);
+    main.appendChild(el);
+  });
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+const HOLD=15000, SHOW=3000;
+function tile(item,kind,ref){
+  const t=document.createElement('a'); t.className='tile '+kind; t.draggable=false;
+  if(item.url){ t.href=item.url; t.target='_blank'; t.rel='noopener'; } else { t.href='#'; }
+  t.title=item.url||'(pas de lien — appui long pour en ajouter un)';
+  t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt=""></span>`+
+    (kind==='mod'?`<span class="lbl">${esc(item.title)}</span>`:'')+`<span class="press"><i></i></span>`;
+  const bar=t.querySelector('.press'), fill=bar.querySelector('i');
+  let start=0, raf=0, held=false, moved=false;
+  const stop=()=>{ cancelAnimationFrame(raf); raf=0; bar.classList.remove('show'); fill.style.width='0'; };
+  t.addEventListener('pointerdown',e=>{
+    if(e.button>0) return;
+    start=performance.now(); held=false; moved=false;
+    const loop=now=>{
+      const el=now-start;
+      if(el>=SHOW){ bar.classList.add('show'); fill.style.width=Math.min(100,el/HOLD*100)+'%'; }
+      if(el>=HOLD){ held=true; stop(); if(navigator.vibrate) navigator.vibrate(40); openEdit(ref); return; }
+      raf=requestAnimationFrame(loop);
+    };
+    raf=requestAnimationFrame(loop);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>t.addEventListener(ev,e=>{
+    if(!raf) return;
+    if(ev!=='pointerup' || performance.now()-start>=SHOW) moved=true;
+    stop();
+  }));
+  t.addEventListener('contextmenu',e=>e.preventDefault());
+  t.addEventListener('click',e=>{
+    if(held||moved){ e.preventDefault(); held=moved=false; return; }
+    if(!item.url){ e.preventDefault(); t.classList.remove('nolink'); void t.offsetWidth; t.classList.add('nolink'); }
+  });
+  return t;
+}
+
+/* édition */
+const dlg=document.getElementById('dlg'), fT=document.getElementById('fTitle'), fU=document.getElementById('fUrl'),
+      fI=document.getElementById('fImg'), pImg=document.getElementById('pImg'), pFile=document.getElementById('pFile');
+let cur=null, curImg='';
+function itemOf(r){ return r.mi==null ? data[r.gi] : data[r.gi].mods[r.mi]; }
+function openEdit(r){
+  cur=r; const it=itemOf(r);
+  document.getElementById('dlgTitle').textContent = r.mi==null ? 'Modifier l\'application' : 'Modifier le module';
+  document.getElementById('bDel').style.display = r.mi==null ? 'none' : '';
+  fT.value=it.title||''; fU.value=it.url||''; curImg=it.img||''; fI.value=curImg.startsWith('data:')?'':curImg;
+  pImg.src=curImg||BLANK; dlg.showModal();
+}
+fI.addEventListener('input',()=>{ if(fI.value){ curImg=fI.value; pImg.src=curImg; } });
+pFile.addEventListener('change',()=>{
+  const f=pFile.files[0]; if(!f) return;
+  const img=new Image(); img.onload=()=>{
+    const s=Math.min(img.width,img.height), c=document.createElement('canvas'); c.width=c.height=320;
+    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,320,320);
+    curImg=c.toDataURL('image/jpeg',.85); pImg.src=curImg; fI.value=''; URL.revokeObjectURL(img.src);
+  }; img.src=URL.createObjectURL(f); pFile.value='';
+});
+document.getElementById('bOk').onclick=()=>{
+  const it=itemOf(cur); it.title=fT.value.trim()||'Sans titre';
+  let u=fU.value.trim(); if(u && !/^[a-z]+:/i.test(u)) u='https://'+u; it.url=u; it.img=curImg;
+  save(); dlg.close(); render();
+};
+document.getElementById('bCancel').onclick=()=>dlg.close();
+function twoStep(btn,label,fn){ btn.onclick=()=>{
+  if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent=btn.dataset.orig; fn(); return; }
+  btn.dataset.orig=btn.textContent; btn.dataset.armed=1; btn.textContent=label;
+  setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent=btn.dataset.orig; } },3000);
+};}
+const bDel=document.getElementById('bDel');
+twoStep(bDel,'Sûr ? Re-clique',()=>{ data[cur.gi].mods.splice(cur.mi,1); save(); dlg.close(); render(); });
+dlg.addEventListener('close',()=>{ if(bDel.dataset.armed){ delete bDel.dataset.armed; bDel.textContent=bDel.dataset.orig; } });
+
+/* export / import / reset */
+const flash=(b,txt)=>{ const o=b.textContent; b.textContent=txt; setTimeout(()=>b.textContent=o,1800); };
+document.getElementById('exp').onclick=async e=>{
+  const b=e.currentTarget;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='lanceur-projective.json'; a.click(); flash(b,'Téléchargé');
+};
+const impFile=document.getElementById('impFile');
+document.getElementById('imp').onclick=()=>impFile.click();
+impFile.onchange=async()=>{
+  try{ const d=JSON.parse(await impFile.files[0].text()); if(Array.isArray(d)){ data=d; save(); render(); } }
+  catch(e){ flash(document.getElementById('imp'),'Fichier illisible'); } impFile.value='';
+};
+twoStep(document.getElementById('rst'),'Tout effacer ? Re-clique',()=>{ data=structuredClone(DEFAULT); save(); render(); });
+render();
+if(sb) sbLoad().then(d=>{ if(Array.isArray(d)){ data=d; try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} render(); } }).catch(e=>console.warn('Lecture Supabase impossible', e));
+</script>
+</body>
+</html>
