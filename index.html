@@ -13,11 +13,13 @@
   body{background:var(--vert);font-family:Archivo,system-ui,sans-serif;color:var(--noir);
     display:flex;flex-direction:column;min-height:100vh;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  main{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(24px,6vw,110px);
+  main{flex:1;display:flex;justify-content:center;align-items:flex-start;gap:clamp(24px,6vw,110px);
     flex-wrap:wrap;padding:60px 24px 40px}
-  .group{display:flex;flex-direction:column;align-items:center;width:300px}
+  .group{display:flex;flex-direction:column;align-items:center;min-width:300px}
+  .orbit{position:relative}
+  .orbit>.tile{position:absolute}
   .group h2{font-weight:800;font-size:clamp(24px,2.6vw,34px);line-height:1.05;text-align:center;
-    margin:0 0 22px;min-height:2.1em;display:flex;align-items:flex-end;text-transform:uppercase;letter-spacing:.01em}
+    margin:0 0 22px;min-height:2.1em;max-width:320px;justify-content:center;display:flex;align-items:flex-end;text-transform:uppercase;letter-spacing:.01em}
 
   .tile{position:relative;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation;color:inherit;text-decoration:none;font:inherit;-webkit-user-drag:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -27,14 +29,13 @@
   .app .disc{width:200px;height:200px}
   .app:hover .disc{transform:translateY(-3px);box-shadow:7px 10px 0 var(--noir)}
 
-  .mods{display:flex;justify-content:center;gap:22px;margin-top:8px;position:relative;z-index:2;flex-wrap:wrap}
-  .mod{display:flex;flex-direction:column;align-items:center;width:78px}
-  .mod:nth-child(even){margin-top:30px}
+  .mod{width:66px;height:66px;z-index:2}
   .mod .disc{width:66px;height:66px;border-width:2px;box-shadow:3px 3px 0 var(--noir)}
   .mod:hover .disc{transform:translateY(-2px);box-shadow:3px 5px 0 var(--noir)}
-  .mod .lbl{font-size:14px;font-weight:500;text-align:center;line-height:1.2;margin-top:10px;
+  .mod .lbl{position:absolute;left:50%;top:76px;width:110px;margin-left:-55px;font-size:14px;font-weight:500;text-align:center;line-height:1.2;
     opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
   .mod:hover .lbl,.mod:focus-visible .lbl{opacity:1;transform:none}
+  .mod.up .lbl{top:auto;bottom:76px}
   @media (hover:none){.mod .lbl{opacity:1;transform:none}}
 
   .add{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(0,0,0,.45);background:none;
@@ -149,10 +150,7 @@ function render(){
   data.forEach((g,gi)=>{
     const el=document.createElement('section'); el.className='group';
     el.innerHTML=`<h2>${esc(g.title)}</h2>`;
-    el.appendChild(tile(g,'app',{gi}));
-    const mods=document.createElement('div'); mods.className='mods';
-    g.mods.forEach((m,mi)=>mods.appendChild(tile(m,'mod',{gi,mi})));
-    el.appendChild(mods);
+    el.appendChild(orbit(g,gi));
     const add=document.createElement('button'); add.className='add'; add.title='Ajouter un module'; add.textContent='+';
     add.onclick=()=>{ g.mods.push({title:'Nouveau module',url:'',img:''}); save(); render(); openEdit({gi,mi:g.mods.length-1}); };
     el.appendChild(add);
@@ -160,6 +158,27 @@ function render(){
   });
 }
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* modules disposés en arc autour de la vignette centrale ; l'arc s'agrandit avec le nombre de modules */
+const R_APP=100, R_MOD=33, ORBIT=148, STEP=43, LBL=40;
+function orbit(g,gi){
+  const n=g.mods.length, step=n>1?Math.min(STEP,360/n):0;
+  const pts=g.mods.map((m,i)=>{ const a=(90+step*((n-1)/2-i))*Math.PI/180; return {x:ORBIT*Math.cos(a), y:ORBIT*Math.sin(a)}; });
+  // emprise : vignette centrale (+ ombre) et modules (+ libellé)
+  let x0=-R_APP-4, x1=R_APP+10, y0=-R_APP-4, y1=R_APP+10;
+  pts.forEach(p=>{ x0=Math.min(x0,p.x-55); x1=Math.max(x1,p.x+55); y0=Math.min(y0,p.y-R_MOD-(p.y<-20?LBL:4)); y1=Math.max(y1,p.y+R_MOD+(p.y>=-20?LBL:6)); });
+  const box=document.createElement('div'); box.className='orbit';
+  box.style.width=(x1-x0)+'px'; box.style.height=(y1-y0)+'px';
+  const cx=-x0, cy=-y0;
+  const app=tile(g,'app',{gi}); app.style.left=(cx-R_APP)+'px'; app.style.top=(cy-R_APP)+'px'; box.appendChild(app);
+  g.mods.forEach((m,mi)=>{
+    const t=tile(m,'mod',{gi,mi}), p=pts[mi];
+    t.style.left=(cx+p.x-R_MOD)+'px'; t.style.top=(cy+p.y-R_MOD)+'px';
+    if(p.y<-20) t.classList.add('up');   // libellé au-dessus pour les modules du haut
+    box.appendChild(t);
+  });
+  return box;
+}
 
 const HOLD=15000, SHOW=3000;
 function tile(item,kind,ref){
