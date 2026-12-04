@@ -64,7 +64,10 @@
   footer{height:110px}
   /* coins fixes : restent en place même si la page défile */
   .left{position:fixed;left:28px;bottom:28px;z-index:20}
-  .brand{position:fixed !important;right:32px;bottom:32px;z-index:20}
+  .brand{position:fixed !important;right:32px;bottom:32px;z-index:0}
+  /* les médaillons passent devant le logo ; les zones vides laissent passer les clics jusqu'à la borne */
+  main{position:relative;z-index:1;pointer-events:none}
+  main .tile,main .add{pointer-events:auto}
   .tools{display:flex;gap:8px}
   .tools button{font:500 12px "Bricolage Grotesque",sans-serif;background:rgba(255,255,255,.35);border:1.5px solid var(--noir);
     border-radius:20px;padding:5px 11px;cursor:pointer}
