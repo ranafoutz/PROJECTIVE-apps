@@ -330,7 +330,7 @@ function fitPages(){
     o.style.zoom='';
     if(!portrait.matches) return;
     const w=o.offsetWidth, h=o.offsetHeight;
-    o.style.zoom=Math.min(1,(innerWidth-40)/w,(innerHeight-250)/h);
+    o.style.zoom=Math.min(.7*innerWidth/w,(innerHeight-250)/h);   // 70 % de la largeur, sans dépasser la hauteur
   });
   const pager=document.getElementById('pager'); pager.innerHTML='';
   if(!portrait.matches) return;
