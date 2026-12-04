@@ -91,7 +91,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     html body main{display:block;padding:0;position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;
       overscroll-behavior:contain;-webkit-overflow-scrolling:touch;pointer-events:auto}
     html body .brand{z-index:2;pointer-events:none}
-    html body .brand .arcade{pointer-events:auto}
+    html body .brand .arcade,html body .brand .logo{pointer-events:auto}
     main .group{height:100svh;justify-content:center;padding-bottom:70px;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;width:100%}
     footer{height:0}
     .pager{display:flex;flex-direction:column;gap:9px;position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20}
@@ -109,7 +109,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   body:not(.editing) .tools{display:none}
   body.editing .tile .disc{outline:2.5px dashed var(--vert-f);outline-offset:5px}
   body.editing .tile{cursor:context-menu}
-  body.editing .arcade{pointer-events:none;opacity:.35}
+  body.editing .arcade,body.editing .logo{pointer-events:none;opacity:.35}
   body.editing .mod .lbl{opacity:1;transform:none}
 
   footer{height:110px}
@@ -123,7 +123,9 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   .tools button{font:500 12px "Bricolage Grotesque",sans-serif;background:rgba(255,255,255,.35);border:1.5px solid var(--noir);
     border-radius:20px;padding:5px 11px;cursor:pointer}
   .brand{width:160px}
-  .brand>img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+  .brand .logo{display:block}
+  .brand .logo img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .brand .logo:hover{opacity:.85}
   .arcade{position:absolute;right:-6%;bottom:calc(112% + 5px);height:195%;transition:opacity .2s}
   .arcade:hover{opacity:.8}
   .arcade img{height:100%;width:auto;display:block}
@@ -184,7 +186,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     <input type="file" id="impFile" accept="application/json" hidden>
   </div>
   </div>
-  <div class="brand"><img src="img/logo.webp" alt="Projective"><a class="arcade" href="https://stacking-projective.lovable.app/arcade" target="_blank" rel="noopener" title="Borne d'arcade" aria-label="Borne d'arcade"><img src="img/arcade.webp" alt=""></a><span class="hint" id="hint"></span></div>
+  <div class="brand"><a class="logo" href="https://www.projectivearchitecture.fr" target="_blank" rel="noopener" title="Projective Architecture" aria-label="Site de l\'agence Projective"><img src="img/logo.webp" alt="Projective"></a><a class="arcade" href="https://stacking-projective.lovable.app/arcade" target="_blank" rel="noopener" title="Borne d'arcade" aria-label="Borne d'arcade"><img src="img/arcade.webp" alt=""></a><span class="hint" id="hint"></span></div>
 </footer>
 
 <dialog id="pin">
@@ -449,7 +451,9 @@ function openFrame(url){
   history.pushState({frame:1},'');
 }
 function closeFrame(){ if(frm.hidden) return; frm.hidden=true; }
-addEventListener('popstate',()=>closeFrame());   // glisser depuis le bord gauche = retour
+addEventListener('popstate',()=>closeFrame());
+// logo Projective (site de l'agence) et borne d'arcade : ouverts dans le lanceur aussi
+document.querySelectorAll('.brand .logo, .brand .arcade').forEach(a=>a.addEventListener('click',e=>{ if(INAPP){ e.preventDefault(); openFrame(a.href); } }));   // glisser depuis le bord gauche = retour
 // glisser depuis le bord gauche vers la droite = retour au lanceur (le geste « retour » de l'iPhone marche aussi)
 let sx=null;
 edge.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; },{passive:true});
