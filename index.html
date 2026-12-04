@@ -58,6 +58,7 @@
   body:not(.editing) .tools{display:none}
   body.editing .tile .disc{outline:2.5px dashed var(--vert-f);outline-offset:5px}
   body.editing .tile{cursor:context-menu}
+  body.editing .arcade{pointer-events:none;opacity:.35}
   body.editing .mod .lbl{opacity:1;transform:none}
 
   footer{height:110px}
@@ -233,7 +234,9 @@ function orbit(g,gi,L,y0,y1){
 
 function tile(item,kind,ref){
   const t=document.createElement('a'); t.className='tile '+kind; t.draggable=false;
-  if(item.url){ t.href=item.url; t.target='_blank'; t.rel='noopener'; } else { t.href='#'; }
+  // en mode édition : aucun lien (rien ne peut s'ouvrir)
+  if(item.url && !document.body.classList.contains('editing')){ t.href=item.url; t.target='_blank'; t.rel='noopener'; }
+  else { t.setAttribute('role','button'); t.tabIndex=0; }
   t.title=item.url||'(pas de lien)';
   t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt=""></span>`+
     (kind==='mod'?`<span class="lbl">${esc(item.title)}</span>`:'');
@@ -269,7 +272,7 @@ pinDlg.addEventListener('keydown',e=>{
 
 /* bouton clé à molette : entrée (code PIN) / sortie du mode édition */
 const hint=document.getElementById('hint');
-function setEditing(on){ document.body.classList.toggle('editing',on);
+function setEditing(on){ document.body.classList.toggle('editing',on); render();
   hint.textContent = on ? 'mode édition : clique sur un médaillon pour le modifier' : ''; }
 document.getElementById('wrench').onclick=()=>{
   if(document.body.classList.contains('editing')) setEditing(false);
