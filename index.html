@@ -93,18 +93,22 @@
   .filebtn input{display:none}
 
   /* clavier code PIN */
-  #pin{width:fit-content;max-width:92vw;padding:30px 34px 24px;background:rgba(251,247,242,.97);text-align:center}
-  #pin p{margin:0 0 16px;font-weight:500;font-size:15px}
+  #pin{border:none;box-shadow:none;background:none;padding:10px;width:fit-content;max-width:92vw;text-align:center;overflow:visible}
+  #pin::backdrop{background:rgba(25,38,20,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #pin .dots i{border-color:#fff}
+  #pin .dots i.on{background:#fff}
   .dots{display:flex;justify-content:center;gap:14px;margin-bottom:26px}
   .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--noir);transition:background .12s}
   .dots i.on{background:var(--noir)}
   .dots.err{animation:shake .4s}
   .dots.err i{border-color:#a1262b}
   .pad{display:grid;grid-template-columns:repeat(3,68px);gap:14px 22px;justify-content:center}
-  .pad button{width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(0,0,0,.18);background:rgba(0,0,0,.05);
-    font:400 28px "Bricolage Grotesque",sans-serif;color:var(--noir);cursor:pointer;transition:background .1s;touch-action:manipulation}
-  .pad button:active{background:rgba(0,0,0,.18)}
-  .pad .ghost{border:none;background:none;font-size:15px;font-weight:500}
+  .pad button{width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);
+    font:400 28px "Bricolage Grotesque",sans-serif;color:#fff;cursor:pointer;transition:background .1s;touch-action:manipulation}
+  .pad button:active{background:rgba(255,255,255,.35)}
+  .pad button:focus{outline:none}
+  .pad button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .pad .ghost{border:none;background:none;font-size:24px}
   .pad .ghost:active{background:none;opacity:.5}
 </style>
 </head>
@@ -124,13 +128,12 @@
 </footer>
 
 <dialog id="pin">
-  <p>Code du mode édition</p>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad">
     <button>1</button><button>2</button><button>3</button>
     <button>4</button><button>5</button><button>6</button>
     <button>7</button><button>8</button><button>9</button>
-    <button class="ghost" data-k="x">Annuler</button><button>0</button><button class="ghost" data-k="del">Effacer</button>
+    <span></span><button>0</button><button class="ghost" data-k="del" aria-label="Effacer">⌫</button>
   </div>
 </dialog>
 
@@ -258,6 +261,7 @@ function pinKey(k){
   },120);
 }
 document.getElementById('pad').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) pinKey(b.dataset.k||b.textContent); });
+pinDlg.addEventListener('click',e=>{ if(e.target===pinDlg) pinDlg.close(); });   // clic à côté = fermer
 pinDlg.addEventListener('keydown',e=>{
   if(/^[0-9]$/.test(e.key)) pinKey(e.key);
   else if(e.key==='Backspace') pinKey('del');
