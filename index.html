@@ -217,18 +217,18 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <script>
 const IMG = {"album": "img/album.jpg", "bdd": "img/bdd.jpg", "hebdo": "img/hebdo.jpg", "pdc1": "img/pdc1.jpg", "pdc2": "img/pdc2.jpg", "pdc3": "img/pdc3.jpg", "pjv": "img/pjv.jpg", "plannif": "img/plannif.jpg", "pointage": "img/pointage.jpg", "postures": "img/postures.jpg", "rse": "img/rse.jpg", "stacking": "img/stacking.jpg"};
 const DEFAULT = [
-  {id:'g1', title:'Plannif BE', url:'https://projective-planning.lovable.app/gantt', img:IMG.plannif, mods:[
-    {title:'Plans de charge', url:'', img:IMG.pdc1},
-    {title:'Planning hebdo', url:'', img:IMG.hebdo},
-    {title:'Plans de charge', url:'', img:IMG.pdc2}]},
+  {id:'g3', title:'Programmation stacking', url:'https://stacking-projective.lovable.app/stacking/sommaire', img:IMG.stacking, mods:[
+    {title:'Album photo', url:'https://stacking-projective.lovable.app/postures/projects', img:IMG.album},
+    {title:'Postures de travail', url:'https://stacking-projective.lovable.app/postures', img:IMG.postures},
+    {title:'Plans de charge', url:'', img:IMG.pdc3}]},
   {id:'g2', title:'Base de données', url:'https://projective-data.lovable.app', img:IMG.bdd, mods:[
     {title:'Bibliothèque PJV', url:'', img:IMG.pjv},
     {title:'Pointage présence', url:'', img:IMG.pointage},
     {title:'Eval RSE', url:'', img:IMG.rse}]},
-  {id:'g3', title:'Programmation stacking', url:'https://stacking-projective.lovable.app/stacking/sommaire', img:IMG.stacking, mods:[
-    {title:'Album photo', url:'https://stacking-projective.lovable.app/postures/projects', img:IMG.album},
-    {title:'Postures de travail', url:'https://stacking-projective.lovable.app/postures', img:IMG.postures},
-    {title:'Plans de charge', url:'', img:IMG.pdc3}]}
+  {id:'g1', title:'Plannif BE', url:'https://projective-planning.lovable.app/gantt', img:IMG.plannif, mods:[
+    {title:'Plans de charge', url:'', img:IMG.pdc1},
+    {title:'Planning hebdo', url:'', img:IMG.hebdo},
+    {title:'Plans de charge', url:'', img:IMG.pdc2}]}
 ];
 const KEY='projective-lanceur-v1';
 /* Supabase (optionnel) : renseigner l'URL et la clé publique pour partager la config entre postes */
