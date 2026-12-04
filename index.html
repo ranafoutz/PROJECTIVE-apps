@@ -92,10 +92,10 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   @media (orientation:portrait) and (max-width:900px){
     /* la page ne défile plus : seul le cadre des groupes défile, donc logo, borne et clé ne bougent jamais (iPhone compris) */
     html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-    main{display:block;padding:0;position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;
+    html body main{display:block;padding:0;position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;
       overscroll-behavior:contain;-webkit-overflow-scrolling:touch;pointer-events:auto}
-    .brand{z-index:2;pointer-events:none}
-    .brand .arcade{pointer-events:auto}
+    html body .brand{z-index:2;pointer-events:none}
+    html body .brand .arcade{pointer-events:auto}
     main .group{height:100svh;justify-content:center;padding-bottom:70px;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;width:100%}
     footer{height:0}
     .pager{display:flex;flex-direction:column;gap:9px;position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20}
@@ -436,7 +436,8 @@ twoStep(document.getElementById('rst'),'Tout effacer ? Re-clique',()=>{ data=str
 
 /* ===== sites ouverts dans le lanceur (seulement dans l'app installée sur l'écran d'accueil) =====
    Chaque site garde son cadre ouvert en arrière-plan : on le retrouve là où on l'a laissé. */
-const INAPP = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+// app installée OU écran tactile (téléphone, tablette) : sur ordinateur, les sites restent dans un nouvel onglet
+const INAPP = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true || matchMedia('(pointer: coarse)').matches;
 const frm=document.getElementById('frm'), homeBtn=document.getElementById('home'), frames=new Map();
 function openFrame(url){
   const key=new URL(url).origin+new URL(url).pathname;
