@@ -45,14 +45,12 @@
   .tile.nolink .disc{animation:shake .35s}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
-  /* barre d'appui long */
-  .press{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:80%;min-width:60px;height:8px;
-    background:rgba(255,255,255,.6);border:2px solid var(--noir);border-radius:6px;overflow:hidden;
-    opacity:0;transition:opacity .2s;z-index:5}
-  .press.show{opacity:1}
-  .press i{display:block;height:100%;width:0;background:var(--violet)}
-  .mod .press{bottom:auto;top:58px}
-  .app .press{bottom:auto;top:48%;width:70%;height:10px}
+  /* anneau d'appui long : trait violet fin, côté intérieur du médaillon */
+  .disc{position:relative}
+  .ring{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s;pointer-events:none}
+  .ring.show{opacity:1}
+  .ring circle{fill:none;stroke:var(--violet);stroke-width:2;stroke-linecap:round}
+  .mod .ring circle{stroke-width:4.5}
 
   footer{display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 22px}
   .tools{display:flex;gap:8px;opacity:.55;transition:opacity .2s}
@@ -168,17 +166,17 @@ function tile(item,kind,ref){
   const t=document.createElement('a'); t.className='tile '+kind; t.draggable=false;
   if(item.url){ t.href=item.url; t.target='_blank'; t.rel='noopener'; } else { t.href='#'; }
   t.title=item.url||'(pas de lien — appui long pour en ajouter un)';
-  t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt=""></span>`+
-    (kind==='mod'?`<span class="lbl">${esc(item.title)}</span>`:'')+`<span class="press"><i></i></span>`;
-  const bar=t.querySelector('.press'), fill=bar.querySelector('i');
+  t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt=""><svg class="ring" viewBox="0 0 100 100"><circle transform="rotate(-90 50 50)" cx="50" cy="50" r="${kind==='app'?48:46.5}" pathLength="100" stroke-dasharray="0 100"/></svg></span>`+
+    (kind==='mod'?`<span class="lbl">${esc(item.title)}</span>`:'');
+  const bar=t.querySelector('.ring'), fill=bar.querySelector('circle');
   let start=0, raf=0, held=false, moved=false;
-  const stop=()=>{ cancelAnimationFrame(raf); raf=0; bar.classList.remove('show'); fill.style.width='0'; };
+  const stop=()=>{ cancelAnimationFrame(raf); raf=0; bar.classList.remove('show'); fill.setAttribute('stroke-dasharray','0 100'); };
   t.addEventListener('pointerdown',e=>{
     if(e.button>0) return;
     start=performance.now(); held=false; moved=false;
     const loop=now=>{
       const el=now-start;
-      if(el>=SHOW){ bar.classList.add('show'); fill.style.width=Math.min(100,el/HOLD*100)+'%'; }
+      if(el>=SHOW){ bar.classList.add('show'); fill.setAttribute('stroke-dasharray',Math.min(100,el/HOLD*100)+' 100'); }
       if(el>=HOLD){ held=true; stop(); if(navigator.vibrate) navigator.vibrate(40); openEdit(ref); return; }
       raf=requestAnimationFrame(loop);
     };
