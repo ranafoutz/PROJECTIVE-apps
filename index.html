@@ -3,7 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projective — Lanceur</title>
+<title>Apps Projective</title>
+<meta name="description" content="Lanceur des apps Projective : Plannif BE, Base de données, Programmation stacking.">
+<meta name="theme-color" content="#82a56c">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Projective">
+<meta name="application-name" content="Projective">
+<!-- aperçus WhatsApp / réseaux sociaux (OG_URL : remplacer par l'adresse définitive du site) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Projective">
+<meta property="og:title" content="Apps Projective">
+<meta property="og:description" content="Plannif BE · Base de données · Programmation stacking">
+<meta property="og:image" content="OG_URL/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Apps Projective">
+<meta name="twitter:description" content="Plannif BE · Base de données · Programmation stacking">
+<meta name="twitter:image" content="OG_URL/icons/og-image.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
@@ -356,6 +380,7 @@ impFile.onchange=async()=>{
   catch(e){ flash(document.getElementById('imp'),'Fichier illisible'); } impFile.value='';
 };
 twoStep(document.getElementById('rst'),'Tout effacer ? Re-clique',()=>{ data=structuredClone(DEFAULT); save(); render(); });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 render();
 if(sb) sbLoad().then(d=>{ if(Array.isArray(d)){ data=d; try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} render(); } }).catch(e=>console.warn('Lecture Supabase impossible', e));
 </script>

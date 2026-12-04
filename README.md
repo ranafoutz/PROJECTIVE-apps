@@ -15,3 +15,8 @@ Cloudflare Pages → Connect to Git → ce dépôt → Framework preset : *None*
 1. Exécuter `supabase.sql` dans le projet Supabase.
 2. Renseigner `SB_URL` et `SB_KEY` (clé publique) en haut du script de `index.html`.
 Sans ça, les modifications restent dans le navigateur.
+
+## Icônes et aperçus
+- Favicon, icône PWA, raccourci bureau / écran d'accueil : visuel Stacking (`icons/`, `favicon.ico`, `manifest.webmanifest`).
+- Aperçu WhatsApp / réseaux sociaux : `icons/og-image.png` (1200×630).
+  ⚠️ Dans `index.html`, remplacer `OG_URL` par l'adresse définitive du site (ex. `https://apps.mondomaine.fr`) : WhatsApp exige une adresse complète.
