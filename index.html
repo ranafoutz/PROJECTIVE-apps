@@ -60,11 +60,14 @@
   body.editing .tile{cursor:context-menu}
   body.editing .mod .lbl{opacity:1;transform:none}
 
-  footer{display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 22px}
+  footer{height:110px}
+  /* coins fixes : restent en place même si la page défile */
+  .left{position:fixed;left:28px;bottom:28px;z-index:20}
+  .brand{position:fixed !important;right:32px;bottom:32px;z-index:20}
   .tools{display:flex;gap:8px}
   .tools button{font:500 12px "Bricolage Grotesque",sans-serif;background:rgba(255,255,255,.35);border:1.5px solid var(--noir);
     border-radius:20px;padding:5px 11px;cursor:pointer}
-  .brand{position:relative;width:160px;align-self:flex-end;margin-bottom:6px}
+  .brand{width:160px}
   .brand>img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
   .arcade{position:absolute;right:-6%;bottom:calc(112% + 5px);height:195%;transition:opacity .2s}
   .arcade:hover{opacity:.8}
