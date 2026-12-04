@@ -166,13 +166,13 @@ const DEFAULT = [
     {title:'Plans de charge', url:'', img:IMG.pdc1},
     {title:'Planning hebdo', url:'', img:IMG.hebdo},
     {title:'Plans de charge', url:'', img:IMG.pdc2}]},
-  {id:'g2', title:'Base de données', url:'', img:IMG.bdd, mods:[
+  {id:'g2', title:'Base de données', url:'https://projective-data.lovable.app', img:IMG.bdd, mods:[
     {title:'Bibliothèque PJV', url:'', img:IMG.pjv},
     {title:'Pointage présence', url:'', img:IMG.pointage},
     {title:'Eval RSE', url:'', img:IMG.rse}]},
-  {id:'g3', title:'Programmation stacking', url:'https://stacking-projective.lovable.app', img:IMG.stacking, mods:[
-    {title:'Album photo', url:'', img:IMG.album},
-    {title:'Postures de travail', url:'', img:IMG.postures},
+  {id:'g3', title:'Programmation stacking', url:'https://stacking-projective.lovable.app/stacking/sommaire', img:IMG.stacking, mods:[
+    {title:'Album photo', url:'https://stacking-projective.lovable.app/postures/projects', img:IMG.album},
+    {title:'Postures de travail', url:'https://stacking-projective.lovable.app/postures', img:IMG.postures},
     {title:'Plans de charge', url:'', img:IMG.pdc3}]}
 ];
 const KEY='projective-lanceur-v1';
@@ -197,6 +197,13 @@ const save=()=>{
   if(sb) sbSave(data).catch(e=>console.warn('Sauvegarde Supabase impossible', e));
 };
 
+/* complète les liens vides à partir des adresses par défaut (sans écraser ceux déjà saisis) */
+(function fillUrls(){ let ch=false;
+  data.forEach((g,gi)=>{ const d=DEFAULT[gi]; if(!d) return;
+    if(!g.url && d.url && g.title===d.title){ g.url=d.url; ch=true; }
+    (g.mods||[]).forEach(m=>{ const dm=d.mods.find(x=>x.title===m.title && x.url); if(!m.url && dm){ m.url=dm.url; ch=true; } });
+    if(g.url==='https://stacking-projective.lovable.app' && d.url!==g.url){ g.url=d.url; ch=true; } });
+  if(ch) save(); })();
 const main=document.getElementById('main');
 function render(){
   main.innerHTML='';
