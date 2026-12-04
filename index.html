@@ -78,8 +78,12 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   /* mobile vertical : un groupe = une page, on swipe verticalement */
   .pager{display:none}
   @media (orientation:portrait) and (max-width:900px){
-    html{scroll-snap-type:y mandatory;overscroll-behavior-y:none}
-    main{display:block;padding:0}
+    /* la page ne défile plus : seul le cadre des groupes défile, donc logo, borne et clé ne bougent jamais (iPhone compris) */
+    html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+    main{display:block;padding:0;position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;
+      overscroll-behavior:contain;-webkit-overflow-scrolling:touch;pointer-events:auto}
+    .brand{z-index:2;pointer-events:none}
+    .brand .arcade{pointer-events:auto}
     main .group{height:100svh;justify-content:center;padding-bottom:70px;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;width:100%}
     footer{height:0}
     .pager{display:flex;flex-direction:column;gap:9px;position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20}
