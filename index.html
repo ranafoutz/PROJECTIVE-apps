@@ -95,6 +95,9 @@
   .row .ok{background:var(--vert);font-weight:800}
   .row .del{margin-right:auto;color:#a1262b}
   .filebtn input{display:none}
+  .pastehint{font-size:12px;opacity:.6;margin-top:8px;line-height:1.35}
+  .prev{border-radius:14px;transition:background .15s}
+  .prev.drop{background:rgba(130,165,108,.25)}
 
   /* clavier code PIN */
   #pin{border:none;box-shadow:none;background:none;padding:10px;width:fit-content;max-width:92vw;text-align:center;overflow:visible}
@@ -144,7 +147,8 @@
 <dialog id="dlg">
   <h3 id="dlgTitle">Modifier</h3>
   <div class="prev"><span class="disc"><img id="pImg" alt=""></span>
-    <label class="filebtn">Changer l'image…<input type="file" id="pFile" accept="image/*"></label></div>
+    <div><label class="filebtn">Changer l'image…<input type="file" id="pFile" accept="image/*"></label>
+    <div class="pastehint">ou colle une capture (Ctrl+V)<br>ou glisse une image ici</div></div></div>
   <label for="fTitle">Titre</label><input type="text" id="fTitle">
   <label for="fUrl">Lien</label><input type="url" id="fUrl" placeholder="https://…">
   <label for="fImg">…ou URL d'image</label><input type="url" id="fImg" placeholder="https://…/image.png">
@@ -296,14 +300,26 @@ function openEdit(r){
   pImg.src=curImg||BLANK; dlg.showModal();
 }
 fI.addEventListener('input',()=>{ if(fI.value){ curImg=fI.value; pImg.src=curImg; } });
-pFile.addEventListener('change',()=>{
-  const f=pFile.files[0]; if(!f) return;
+/* image : fichier, capture collée (Ctrl+V) ou glisser-déposer.
+   Recadrage carré centré sur le plus petit côté : le médaillon est toujours rempli, jamais de vide. */
+function useImageFile(f){
+  if(!f || !f.type.startsWith('image/')) return;
   const img=new Image(); img.onload=()=>{
-    const s=Math.min(img.width,img.height), c=document.createElement('canvas'); c.width=c.height=320;
-    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,320,320);
-    curImg=c.toDataURL('image/jpeg',.85); pImg.src=curImg; fI.value=''; URL.revokeObjectURL(img.src);
-  }; img.src=URL.createObjectURL(f); pFile.value='';
+    const s=Math.min(img.width,img.height), out=Math.min(512,s), c=document.createElement('canvas'); c.width=c.height=out;
+    const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,out,out);   // fond blanc si l'image a de la transparence
+    ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,out,out);
+    curImg=c.toDataURL('image/jpeg',.88); pImg.src=curImg; fI.value=''; URL.revokeObjectURL(img.src);
+  }; img.src=URL.createObjectURL(f);
+}
+pFile.addEventListener('change',()=>{ useImageFile(pFile.files[0]); pFile.value=''; });
+dlg.addEventListener('paste',e=>{
+  const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+  if(it){ e.preventDefault(); useImageFile(it.getAsFile()); }
 });
+const prevBox=dlg.querySelector('.prev');
+prevBox.addEventListener('dragover',e=>{ e.preventDefault(); prevBox.classList.add('drop'); });
+prevBox.addEventListener('dragleave',()=>prevBox.classList.remove('drop'));
+prevBox.addEventListener('drop',e=>{ e.preventDefault(); prevBox.classList.remove('drop'); useImageFile(e.dataTransfer.files[0]); });
 document.getElementById('bOk').onclick=()=>{
   const it=itemOf(cur); it.title=fT.value.trim()||'Sans titre';
   let u=fU.value.trim(); if(u && !/^[a-z]+:/i.test(u)) u='https://'+u; it.url=u; it.img=curImg;
