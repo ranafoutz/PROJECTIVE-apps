@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projective — Lanceur</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
   :root{ --vert:#82a56c; --noir:#111; --violet:#4b2a7b; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{background:var(--vert);font-family:Archivo,system-ui,sans-serif;color:var(--noir);
+  body{background:var(--vert);font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--noir);
     display:flex;flex-direction:column;min-height:100vh;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  main{flex:1;display:flex;justify-content:center;align-items:flex-start;gap:clamp(24px,6vw,110px);
+  main{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(24px,6vw,110px);
     flex-wrap:wrap;padding:60px 24px 40px}
   .group{display:flex;flex-direction:column;align-items:center;min-width:300px}
   .orbit{position:relative}
@@ -56,7 +56,7 @@
   footer{display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 22px}
   .tools{display:flex;gap:8px;opacity:.55;transition:opacity .2s}
   .tools:hover{opacity:1}
-  .tools button{font:500 12px Archivo,sans-serif;background:rgba(255,255,255,.35);border:1.5px solid var(--noir);
+  .tools button{font:500 12px "Bricolage Grotesque",sans-serif;background:rgba(255,255,255,.35);border:1.5px solid var(--noir);
     border-radius:20px;padding:5px 11px;cursor:pointer}
   .brand{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--violet);
     font-weight:500;letter-spacing:.22em;font-size:22px}
@@ -64,20 +64,35 @@
 
   /* modale */
   dialog{border:3px solid var(--noir);border-radius:18px;box-shadow:8px 8px 0 var(--noir);padding:26px;
-    width:min(420px,92vw);font-family:Archivo,sans-serif;background:#fbf7f2}
+    width:min(420px,92vw);font-family:"Bricolage Grotesque",sans-serif;background:#fbf7f2}
   dialog::backdrop{background:rgba(30,45,25,.55)}
   dialog h3{margin:0 0 16px;font-weight:800;font-size:20px}
   .prev{display:flex;gap:16px;align-items:center;margin-bottom:16px}
   .prev .disc{width:84px;height:84px;flex:none;box-shadow:4px 4px 0 var(--noir)}
   label{display:block;font-size:12px;font-weight:500;margin:10px 0 4px;opacity:.75}
-  input[type=text],input[type=url]{width:100%;font:15px Archivo,sans-serif;padding:9px 11px;border:2px solid var(--noir);
+  input[type=text],input[type=url]{width:100%;font:15px "Bricolage Grotesque",sans-serif;padding:9px 11px;border:2px solid var(--noir);
     border-radius:10px;background:#fff;-webkit-user-select:text;user-select:text}
   .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-  .row button,.filebtn{font:500 14px Archivo,sans-serif;padding:9px 14px;border:2px solid var(--noir);border-radius:10px;
+  .row button,.filebtn{font:500 14px "Bricolage Grotesque",sans-serif;padding:9px 14px;border:2px solid var(--noir);border-radius:10px;
     background:#fff;cursor:pointer}
   .row .ok{background:var(--vert);font-weight:800}
   .row .del{margin-right:auto;color:#a1262b}
   .filebtn input{display:none}
+
+  /* clavier code PIN */
+  #pin{width:fit-content;max-width:92vw;padding:30px 34px 24px;background:rgba(251,247,242,.97);text-align:center}
+  #pin p{margin:0 0 16px;font-weight:500;font-size:15px}
+  .dots{display:flex;justify-content:center;gap:14px;margin-bottom:26px}
+  .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--noir);transition:background .12s}
+  .dots i.on{background:var(--noir)}
+  .dots.err{animation:shake .4s}
+  .dots.err i{border-color:#a1262b}
+  .pad{display:grid;grid-template-columns:repeat(3,68px);gap:14px 22px;justify-content:center}
+  .pad button{width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(0,0,0,.18);background:rgba(0,0,0,.05);
+    font:400 28px "Bricolage Grotesque",sans-serif;color:var(--noir);cursor:pointer;transition:background .1s;touch-action:manipulation}
+  .pad button:active{background:rgba(0,0,0,.18)}
+  .pad .ghost{border:none;background:none;font-size:15px;font-weight:500}
+  .pad .ghost:active{background:none;opacity:.5}
 </style>
 </head>
 <body>
@@ -91,6 +106,17 @@
   </div>
   <div class="brand">PROJECTIVE<span class="hint">appui long 15 s sur une vignette pour la modifier</span></div>
 </footer>
+
+<dialog id="pin">
+  <p>Code pour ajouter un module</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad">
+    <button>1</button><button>2</button><button>3</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button>
+    <button class="ghost" data-k="x">Annuler</button><button>0</button><button class="ghost" data-k="del">Effacer</button>
+  </div>
+</dialog>
 
 <dialog id="dlg">
   <h3 id="dlgTitle">Modifier</h3>
@@ -147,12 +173,14 @@ const save=()=>{
 const main=document.getElementById('main');
 function render(){
   main.innerHTML='';
+  // même hauteur pour tous les groupes : les grandes vignettes restent alignées
+  const lay=data.map(layout), Y0=Math.min(...lay.map(l=>l.y0)), Y1=Math.max(...lay.map(l=>l.y1));
   data.forEach((g,gi)=>{
     const el=document.createElement('section'); el.className='group';
     el.innerHTML=`<h2>${esc(g.title)}</h2>`;
-    el.appendChild(orbit(g,gi));
+    el.appendChild(orbit(g,gi,lay[gi],Y0,Y1));
     const add=document.createElement('button'); add.className='add'; add.title='Ajouter un module'; add.textContent='+';
-    add.onclick=()=>{ g.mods.push({title:'Nouveau module',url:'',img:''}); save(); render(); openEdit({gi,mi:g.mods.length-1}); };
+    add.onclick=()=>askPin(()=>{ g.mods.push({title:'Nouveau module',url:'',img:''}); save(); render(); openEdit({gi,mi:g.mods.length-1}); });
     el.appendChild(add);
     main.appendChild(el);
   });
@@ -161,12 +189,16 @@ function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt
 
 /* modules disposés en arc autour de la vignette centrale ; l'arc s'agrandit avec le nombre de modules */
 const R_APP=100, R_MOD=33, ORBIT=148, STEP=43, LBL=40;
-function orbit(g,gi){
+function layout(g){
   const n=g.mods.length, step=n>1?Math.min(STEP,360/n):0;
   const pts=g.mods.map((m,i)=>{ const a=(90+step*((n-1)/2-i))*Math.PI/180; return {x:ORBIT*Math.cos(a), y:ORBIT*Math.sin(a)}; });
   // emprise : vignette centrale (+ ombre) et modules (+ libellé)
   let x0=-R_APP-4, x1=R_APP+10, y0=-R_APP-4, y1=R_APP+10;
   pts.forEach(p=>{ x0=Math.min(x0,p.x-55); x1=Math.max(x1,p.x+55); y0=Math.min(y0,p.y-R_MOD-(p.y<-20?LBL:4)); y1=Math.max(y1,p.y+R_MOD+(p.y>=-20?LBL:6)); });
+  return {pts,x0,x1,y0,y1};
+}
+function orbit(g,gi,L,y0,y1){
+  const {pts,x0,x1}=L;
   const box=document.createElement('div'); box.className='orbit';
   box.style.width=(x1-x0)+'px'; box.style.height=(y1-y0)+'px';
   const cx=-x0, cy=-y0;
@@ -213,6 +245,28 @@ function tile(item,kind,ref){
   });
   return t;
 }
+
+/* code PIN (simple verrou d'interface, pas une vraie sécurité) */
+const PIN='000008', pinDlg=document.getElementById('pin'), dots=document.getElementById('dots');
+let pinVal='', pinOk=null;
+function drawDots(){ [...dots.children].forEach((d,i)=>d.classList.toggle('on',i<pinVal.length)); }
+function askPin(fn){ pinOk=fn; pinVal=''; drawDots(); pinDlg.showModal(); }
+function pinKey(k){
+  if(k==='x'){ pinDlg.close(); return; }
+  if(k==='del'){ pinVal=pinVal.slice(0,-1); drawDots(); return; }
+  if(pinVal.length>=6) return;
+  pinVal+=k; drawDots();
+  if(pinVal.length===6) setTimeout(()=>{
+    if(pinVal===PIN){ pinDlg.close(); const f=pinOk; pinOk=null; f&&f(); }
+    else { dots.classList.remove('err'); void dots.offsetWidth; dots.classList.add('err'); if(navigator.vibrate) navigator.vibrate(80);
+      setTimeout(()=>{ pinVal=''; drawDots(); dots.classList.remove('err'); },400); }
+  },120);
+}
+document.getElementById('pad').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) pinKey(b.dataset.k||b.textContent); });
+pinDlg.addEventListener('keydown',e=>{
+  if(/^[0-9]$/.test(e.key)) pinKey(e.key);
+  else if(e.key==='Backspace') pinKey('del');
+});
 
 /* édition */
 const dlg=document.getElementById('dlg'), fT=document.getElementById('fTitle'), fU=document.getElementById('fUrl'),
