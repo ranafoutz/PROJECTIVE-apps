@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
-  :root{ --vert:#82a56c; --noir:#111; --violet:#4b2a7b; }
+  :root{ --vert:#82a56c; --vert-f:#2f4a24; --noir:#111; --violet:#4b2a7b; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{background:var(--vert);font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--noir);
@@ -40,22 +40,28 @@
 
   .add{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(0,0,0,.45);background:none;
     color:rgba(0,0,0,.55);font-size:20px;cursor:pointer;align-self:center;opacity:0;transition:opacity .2s;margin-top:16px}
-  .group:hover .add{opacity:1}
-  @media (hover:none){.add{opacity:.6}}
+  body.editing .add{opacity:1}
+  body:not(.editing) .add{visibility:hidden}
 
   .tile.nolink .disc{animation:shake .35s}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
-  /* anneau d'appui long : trait violet fin, côté intérieur du médaillon */
   .disc{position:relative}
-  .ring{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s;pointer-events:none}
-  .ring.show{opacity:1}
-  .ring circle{fill:none;stroke:var(--violet);stroke-width:2;stroke-linecap:round}
-  .mod .ring circle{stroke-width:4.5}
+
+  /* mode édition */
+  .wrench{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--vert-f);background:none;color:var(--vert-f);
+    display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s,transform .2s}
+  .wrench:hover{transform:translateY(-2px)}
+  .wrench svg{width:22px;height:22px}
+  body.editing .wrench{background:var(--vert-f);color:var(--vert)}
+  .left{display:flex;align-items:center;gap:12px}
+  body:not(.editing) .tools{display:none}
+  body.editing .tile .disc{outline:2.5px dashed var(--vert-f);outline-offset:5px}
+  body.editing .tile{cursor:context-menu}
+  body.editing .mod .lbl{opacity:1;transform:none}
 
   footer{display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 22px}
-  .tools{display:flex;gap:8px;opacity:.55;transition:opacity .2s}
-  .tools:hover{opacity:1}
+  .tools{display:flex;gap:8px}
   .tools button{font:500 12px "Bricolage Grotesque",sans-serif;background:rgba(255,255,255,.35);border:1.5px solid var(--noir);
     border-radius:20px;padding:5px 11px;cursor:pointer}
   .brand{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--violet);
@@ -98,17 +104,20 @@
 <body>
 <main id="main"></main>
 <footer>
+  <div class="left">
+  <button class="wrench" id="wrench" title="Mode édition" aria-label="Mode édition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
   <div class="tools">
     <button id="exp" title="Copie la config (JSON) pour la sauvegarder ou la transférer">Exporter</button>
     <button id="imp" title="Charger un fichier .json (coller l'export dans un fichier texte)">Importer</button>
     <button id="rst">Réinitialiser</button>
     <input type="file" id="impFile" accept="application/json" hidden>
   </div>
-  <div class="brand">PROJECTIVE<span class="hint">appui long 15 s sur une vignette pour la modifier</span></div>
+  </div>
+  <div class="brand">PROJECTIVE<span class="hint" id="hint"></span></div>
 </footer>
 
 <dialog id="pin">
-  <p>Code pour ajouter un module</p>
+  <p>Code du mode édition</p>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad">
     <button>1</button><button>2</button><button>3</button>
@@ -180,7 +189,7 @@ function render(){
     el.innerHTML=`<h2>${esc(g.title)}</h2>`;
     el.appendChild(orbit(g,gi,lay[gi],Y0,Y1));
     const add=document.createElement('button'); add.className='add'; add.title='Ajouter un module'; add.textContent='+';
-    add.onclick=()=>askPin(()=>{ g.mods.push({title:'Nouveau module',url:'',img:''}); save(); render(); openEdit({gi,mi:g.mods.length-1}); });
+    add.onclick=()=>{ g.mods.push({title:'Nouveau module',url:'',img:''}); save(); render(); openEdit({gi,mi:g.mods.length-1}); };
     el.appendChild(add);
     main.appendChild(el);
   });
@@ -212,35 +221,14 @@ function orbit(g,gi,L,y0,y1){
   return box;
 }
 
-const HOLD=15000, SHOW=3000;
 function tile(item,kind,ref){
   const t=document.createElement('a'); t.className='tile '+kind; t.draggable=false;
   if(item.url){ t.href=item.url; t.target='_blank'; t.rel='noopener'; } else { t.href='#'; }
-  t.title=item.url||'(pas de lien — appui long pour en ajouter un)';
-  t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt=""><svg class="ring" viewBox="0 0 100 100"><circle transform="rotate(-90 50 50)" cx="50" cy="50" r="${kind==='app'?48:46.5}" pathLength="100" stroke-dasharray="0 100"/></svg></span>`+
+  t.title=item.url||'(pas de lien)';
+  t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt=""></span>`+
     (kind==='mod'?`<span class="lbl">${esc(item.title)}</span>`:'');
-  const bar=t.querySelector('.ring'), fill=bar.querySelector('circle');
-  let start=0, raf=0, held=false, moved=false;
-  const stop=()=>{ cancelAnimationFrame(raf); raf=0; bar.classList.remove('show'); fill.setAttribute('stroke-dasharray','0 100'); };
-  t.addEventListener('pointerdown',e=>{
-    if(e.button>0) return;
-    start=performance.now(); held=false; moved=false;
-    const loop=now=>{
-      const el=now-start;
-      if(el>=SHOW){ bar.classList.add('show'); fill.setAttribute('stroke-dasharray',Math.min(100,el/HOLD*100)+' 100'); }
-      if(el>=HOLD){ held=true; stop(); if(navigator.vibrate) navigator.vibrate(40); openEdit(ref); return; }
-      raf=requestAnimationFrame(loop);
-    };
-    raf=requestAnimationFrame(loop);
-  });
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>t.addEventListener(ev,e=>{
-    if(!raf) return;
-    if(ev!=='pointerup' || performance.now()-start>=SHOW) moved=true;
-    stop();
-  }));
-  t.addEventListener('contextmenu',e=>e.preventDefault());
   t.addEventListener('click',e=>{
-    if(held||moved){ e.preventDefault(); held=moved=false; return; }
+    if(document.body.classList.contains('editing')){ e.preventDefault(); openEdit(ref); return; }
     if(!item.url){ e.preventDefault(); t.classList.remove('nolink'); void t.offsetWidth; t.classList.add('nolink'); }
   });
   return t;
@@ -267,6 +255,16 @@ pinDlg.addEventListener('keydown',e=>{
   if(/^[0-9]$/.test(e.key)) pinKey(e.key);
   else if(e.key==='Backspace') pinKey('del');
 });
+
+/* bouton clé à molette : entrée (code PIN) / sortie du mode édition */
+const hint=document.getElementById('hint');
+function setEditing(on){ document.body.classList.toggle('editing',on);
+  hint.textContent = on ? 'mode édition : clique sur un médaillon pour le modifier' : ''; }
+document.getElementById('wrench').onclick=()=>{
+  if(document.body.classList.contains('editing')) setEditing(false);
+  else askPin(()=>setEditing(true));
+};
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.querySelector('dialog[open]')) setEditing(false); });
 
 /* édition */
 const dlg=document.getElementById('dlg'), fT=document.getElementById('fTitle'), fU=document.getElementById('fUrl'),

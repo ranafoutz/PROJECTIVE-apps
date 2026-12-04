@@ -3,9 +3,9 @@
 Page d'accueil fond vert qui regroupe les raccourcis des apps Projective et de leurs modules.
 
 - **Clic** sur une vignette : ouvre l'app dans un nouvel onglet.
-- **Appui long 15 s** (barre de progression visible à partir de 3 s) : modifier le titre, le lien et l'image.
-- **+** sous un groupe : ajouter un module.
-- Exporter / Importer / Réinitialiser : en bas à gauche.
+- **Clé à molette** (en bas à gauche, code PIN) : mode édition. Clic sur un médaillon = le modifier.
+- **+** sous un groupe (en mode édition) : ajouter un module.
+- Exporter / Importer / Réinitialiser : en mode édition, à côté de la clé.
 
 ## Hébergement
 Site statique, sans build : `index.html` + `img/`.
