@@ -389,10 +389,10 @@ fI.addEventListener('input',()=>{ if(fI.value){ curImg=fI.value; pImg.src=curImg
 function useImageFile(f){
   if(!f || !f.type.startsWith('image/')) return;
   const img=new Image(); img.onload=()=>{
-    const s=Math.min(img.width,img.height), out=Math.min(512,s), c=document.createElement('canvas'); c.width=c.height=out;
+    const s=Math.min(img.width,img.height), out=Math.min(cur&&cur.mi!=null?160:420,s), c=document.createElement('canvas'); c.width=c.height=out;   // 2× la taille affichée : net sur iPhone, sans poids inutile
     const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,out,out);   // fond blanc si l'image a de la transparence
     ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,out,out);
-    curImg=c.toDataURL('image/jpeg',.88); pImg.src=curImg; fI.value=''; URL.revokeObjectURL(img.src);
+    curImg=c.toDataURL('image/jpeg',.82); pImg.src=curImg; fI.value=''; URL.revokeObjectURL(img.src);
   }; img.src=URL.createObjectURL(f);
 }
 pFile.addEventListener('change',()=>{ useImageFile(pFile.files[0]); pFile.value=''; });
@@ -404,9 +404,21 @@ const prevBox=dlg.querySelector('.prev');
 prevBox.addEventListener('dragover',e=>{ e.preventDefault(); prevBox.classList.add('drop'); });
 prevBox.addEventListener('dragleave',()=>prevBox.classList.remove('drop'));
 prevBox.addEventListener('drop',e=>{ e.preventDefault(); prevBox.classList.remove('drop'); useImageFile(e.dataTransfer.files[0]); });
-document.getElementById('bOk').onclick=()=>{
-  const it=itemOf(cur); it.title=fT.value.trim()||'Sans titre';
-  let u=fU.value.trim(); if(u && !/^[a-z]+:/i.test(u)) u='https://'+u; it.url=u; it.img=curImg;
+/* les images ajoutées partent dans le stockage Supabase : de vrais fichiers, gardés en cache par le navigateur */
+async function sbUpload(dataUrl){
+  const blob=await (await fetch(dataUrl)).blob(), path=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+  const r=await fetch(SB_URL+'/storage/v1/object/lanceur/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'image/jpeg','cache-control':'max-age=31536000'},body:blob});
+  if(!r.ok) throw new Error('envoi image '+r.status);
+  return SB_URL+'/storage/v1/object/public/lanceur/'+path;
+}
+document.getElementById('bOk').onclick=async()=>{
+  const ok=document.getElementById('bOk'), target=cur, it=itemOf(target);
+  let img=curImg;
+  if(sb && img.startsWith('data:')){ ok.disabled=true; ok.textContent='Envoi…';
+    try{ img=await sbUpload(img); }catch(e){ console.warn('Image gardée dans la config', e); }
+    ok.disabled=false; ok.textContent='Enregistrer'; }
+  it.title=fT.value.trim()||'Sans titre';
+  let u=fU.value.trim(); if(u && !/^[a-z]+:/i.test(u)) u='https://'+u; it.url=u; it.img=img;
   save(); dlg.close(); render();
 };
 document.getElementById('bCancel').onclick=()=>dlg.close();

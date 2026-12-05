@@ -11,3 +11,10 @@ create policy "ajout public" on public.lanceur_config for insert to anon, authen
 create policy "maj publique" on public.lanceur_config for update to anon, authenticated using (true) with check (id = 1);
 grant select, insert, update on public.lanceur_config to anon, authenticated;
 grant all on public.lanceur_config to service_role;
+
+-- Images du lanceur : dossier public « lanceur » dans le stockage Supabase
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('lanceur','lanceur', true, 2097152, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+create policy "lanceur lecture" on storage.objects for select to anon, authenticated using (bucket_id='lanceur');
+create policy "lanceur ajout" on storage.objects for insert to anon, authenticated with check (bucket_id='lanceur');
