@@ -482,7 +482,7 @@ if(sb){
    et petits points de papier qui ressortent là où l'encre a moins pris. */
 (function(){
   const cv=document.getElementById('riso'); if(!cv) return;
-  const INK=[130,165,108], PAPER=[236,240,226];   // vert Projective, papier légèrement crème
+  const INK=[130,165,108], PAPER=[236,240,226], WD=[10,2,-10];   // WD : décalage froid ↔ chaud (plus jaune / plus bleuté)   // vert Projective, papier légèrement crème
   let cw=0, ch=0;
   // bruit déterministe (même texture à chaque ouverture)
   const h=(x,y,s)=>{ let n=(x*374761393 + y*668265263 + s*982451653)|0; n=(n^(n>>>13))*1274126177|0; return ((n^(n>>>16))>>>0)/4294967295; };
@@ -502,11 +502,13 @@ if(sb){
     const ctx=cv.getContext('2d'), img=ctx.createImageData(w,hh), px=img.data;
     const k=1/dpr, clump=Math.max(1,Math.round(1.6*dpr));
     // grandes zones de densité calculées en basse résolution puis lissées
-    const S=8, lw=Math.ceil(w/S)+2, lh=Math.ceil(hh/S)+2, low=new Float32Array(lw*lh);
+    const S=8, lw=Math.ceil(w/S)+2, lh=Math.ceil(hh/S)+2, low=new Float32Array(lw*lh), warm=new Float32Array(lw*lh);
     for(let j=0;j<lh;j++) for(let i=0;i<lw;i++){
       let X=i*S*k, Y=j*S*k;
       const wx=vnoise(X,Y,170,11)-0.5, wy=vnoise(X,Y,170,12)-0.5; X+=120*wx; Y+=120*wy;              // déformation : pas de formes carrées
       low[j*lw+i]=0.55*vnoise(X,Y,230,1)+0.33*vnoise(X,Y*1.7,70,2)+0.12*vnoise(X*0.6,Y*2.5,22,3);   // un peu étirées, comme un passage de rouleau
+      // chaleur du vert : froide en haut à droite, chaude en bas à gauche, avec des nappes irrégulières
+      warm[j*lw+i]=0.5*(1-i/lw)+0.5*j/lh-0.5+0.55*(vnoise(X,Y*1.3,320,21)-0.5)+0.25*(vnoise(X*1.4,Y,110,22)-0.5);
     }
     const G=new Float32Array(w); for(let x=0;x<w;x++) G[x]=0.5*x/w;
     let p=0;
@@ -515,13 +517,14 @@ if(sb){
       for(let x=0;x<w;x++){
         const fx=x/S, i0=fx|0, tx=fx-i0, o=j0*lw+i0;
         const L=(low[o]*(1-tx)+low[o+1]*tx)*(1-ty)+(low[o+lw]*(1-tx)+low[o+lw+1]*tx)*ty;
+        let wv=(warm[o]*(1-tx)+warm[o+1]*tx)*(1-ty)+(warm[o+lw]*(1-tx)+warm[o+lw+1]*tx)*ty; wv=wv<-0.6?-0.6:wv>0.6?0.6:wv;
         // grain : petites fibres en biais + amas + poussière
         const g=0.35*h(((x+y)/(clump*2.2))|0,((x-y)/clump)|0,7)+0.35*h(((x-y*0.6)/(clump*1.8))|0,(y/clump)|0,8)+0.30*h(x,y,9);
         const t=G[x]+Gy;                                                   // dégradé : discret en haut à gauche, marqué en bas à droite
         const dens=0.76-0.10*t+(0.16+0.10*t)*L;                                          // couverture d'encre (moins d'encre = plus de papier visible)
         let sp=(g-dens)/(0.14-0.04*t); sp=sp<0?0:sp>1?1:sp;                       // points de papier
         const sh=1.02+0.02*t-(0.045+0.045*t)*L+(0.015+0.015*t)*(h(x>>1,y>>1,5)-0.5);                  // nuance de l'encre
-        for(let c=0;c<3;c++){ const ink=INK[c]*sh; px[p+c]=ink+(PAPER[c]-ink)*sp*(0.5+0.35*t); }
+        for(let c=0;c<3;c++){ const ink=(INK[c]+wv*WD[c])*sh; px[p+c]=ink+(PAPER[c]-ink)*sp*(0.5+0.35*t); }
         px[p+3]=255; p+=4;
       }
     }
