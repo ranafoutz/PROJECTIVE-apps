@@ -461,9 +461,18 @@ function openFrame(url){
     if(frames.size>6){ const [k,old]=frames.entries().next().value; old.remove(); frames.delete(k); }   // 6 sites gardés en mémoire max
   }
   frames.forEach(x=>x.classList.toggle('on',x===f));
+  if(frm.hidden) history.pushState({frame:1},'');
   frm.hidden=false; frm.dataset.url=url;
-  history.pushState({frame:1},'');
 }
+// Data ou Stacking, affichés dans le cadre, demandent à ouvrir l'autre app : on l'ouvre ici (pas de cadre dans le cadre)
+addEventListener('message',e=>{
+  const d=e.data; if(!d||d.type!=='projective-open'||typeof d.url!=='string') return;
+  if(![...frames.values()].some(f=>f.contentWindow===e.source)) return;
+  let u; try{ u=new URL(d.url); }catch(_){ return; }
+  if(u.protocol!=='https:') return;
+  e.source.postMessage({type:'projective-ack',url:d.url},e.origin);
+  openFrame(u.href);
+});
 function closeFrame(){ if(frm.hidden) return; frm.hidden=true; }
 addEventListener('popstate',()=>closeFrame());
 // logo Projective (site de l'agence) et borne d'arcade : ouverts dans le lanceur aussi
