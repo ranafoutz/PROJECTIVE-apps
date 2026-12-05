@@ -62,16 +62,16 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   .disc{display:block;border-radius:50%;overflow:hidden;background:#f6eef3;border:3px solid var(--noir);
     box-shadow:7px 7px 0 var(--noir);transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s}
   .disc img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);pointer-events:none}
-  .app .disc{width:200px;height:200px}
+  .app .disc{width:210px;height:210px}
   .app:hover .disc{transform:translateY(-3px);box-shadow:7px 10px 0 var(--noir)}
 
-  .mod{width:66px;height:66px;z-index:2}
-  .mod .disc{width:66px;height:66px;border-width:2px;box-shadow:3px 3px 0 var(--noir)}
+  .mod{width:73px;height:73px;z-index:2}
+  .mod .disc{width:73px;height:73px;border-width:2px;box-shadow:3px 3px 0 var(--noir)}
   .mod:hover .disc{transform:translateY(-2px);box-shadow:3px 5px 0 var(--noir)}
-  .mod .lbl{position:absolute;left:50%;top:76px;width:110px;margin-left:-55px;font-size:14px;font-weight:500;text-align:center;line-height:1.2;
+  .mod .lbl{position:absolute;left:50%;top:83px;width:110px;margin-left:-55px;font-size:14px;font-weight:500;text-align:center;line-height:1.2;
     opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
   .mod:hover .lbl,.mod:focus-visible .lbl{opacity:1;transform:none}
-  .mod.up .lbl{top:auto;bottom:76px}
+  .mod.up .lbl{top:auto;bottom:83px}
   @media (hover:none){.mod .lbl{opacity:1;transform:none}}
 
   .add{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(0,0,0,.45);background:none;
@@ -280,7 +280,7 @@ function render(){
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* modules disposés en arc autour de la vignette centrale ; l'arc s'agrandit avec le nombre de modules */
-const R_APP=100, R_MOD=33, ORBIT=148, STEP=43, LBL=40;
+const R_APP=105, R_MOD=36.5, ORBIT=157, STEP=43, LBL=44;
 function layout(g){
   const n=g.mods.length, step=n>1?Math.min(STEP,360/n):0;
   const pts=g.mods.map((m,i)=>{ const a=(90+step*((n-1)/2-i))*Math.PI/180; return {x:ORBIT*Math.cos(a), y:ORBIT*Math.sin(a)}; });
@@ -351,7 +351,7 @@ function fitPages(){
     o.style.zoom='';
     if(!portrait.matches) return;
     const w=o.offsetWidth, h=o.offsetHeight;
-    o.style.zoom=Math.min(.7*innerWidth/w,(innerHeight-250)/h);   // 70 % de la largeur, sans dépasser la hauteur
+    o.style.zoom=Math.min(.75*innerWidth/w,(innerHeight-250)/h);   // 70 % de la largeur, sans dépasser la hauteur
   });
   const pager=document.getElementById('pager'); pager.innerHTML='';
   if(!portrait.matches) return;
