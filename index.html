@@ -516,10 +516,10 @@ if(sb){
         const L=(low[o]*(1-tx)+low[o+1]*tx)*(1-ty)+(low[o+lw]*(1-tx)+low[o+lw+1]*tx)*ty;
         // grain : petites fibres en biais + amas + poussière
         const g=0.35*h(((x+y)/(clump*2.2))|0,((x-y)/clump)|0,7)+0.35*h(((x-y*0.6)/(clump*1.8))|0,(y/clump)|0,8)+0.30*h(x,y,9);
-        const dens=0.66+0.26*L;                                          // couverture d'encre (moins d'encre = plus de papier visible)
-        let sp=(g-dens)/0.10; sp=sp<0?0:sp>1?1:sp;                       // points de papier
-        const sh=1.04-0.09*L+0.03*(h(x>>1,y>>1,5)-0.5);                  // nuance de l'encre
-        for(let c=0;c<3;c++){ const ink=INK[c]*sh; px[p+c]=ink+(PAPER[c]-ink)*sp*0.85; }
+        const dens=0.76+0.16*L;                                          // couverture d'encre (moins d'encre = plus de papier visible)
+        let sp=(g-dens)/0.14; sp=sp<0?0:sp>1?1:sp;                       // points de papier
+        const sh=1.02-0.045*L+0.015*(h(x>>1,y>>1,5)-0.5);                  // nuance de l'encre
+        for(let c=0;c<3;c++){ const ink=INK[c]*sh; px[p+c]=ink+(PAPER[c]-ink)*sp*0.5; }
         px[p+3]=255; p+=4;
       }
     }
