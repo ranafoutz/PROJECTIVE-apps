@@ -101,11 +101,11 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
 
   /* mode édition */
-  .wrench{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--vert-f);background:none;color:var(--vert-f);
-    display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s,transform .2s}
-  .wrench:hover{transform:translateY(-2px)}
+  .wrench{width:46px;height:46px;border:none;background:none;color:#6e9159;
+    display:grid;place-items:center;cursor:pointer;padding:0;transition:color .3s,transform .2s}
+  .wrench:hover{color:#5d7f4a}
   .wrench svg{width:22px;height:22px}
-  body.editing .wrench{background:var(--vert-f);color:var(--vert)}
+  body.editing .wrench{color:var(--vert-f)}
   .left{display:flex;align-items:center;gap:12px}
   body:not(.editing) .tools{display:none}
   body.editing .tile .disc{outline:2.5px dashed var(--vert-f);outline-offset:5px}
@@ -180,7 +180,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <div id="frm" hidden><div id="edge" aria-hidden="true"></div></div>
 <footer>
   <div class="left">
-  <button class="wrench" id="wrench" title="Mode édition" aria-label="Mode édition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
+  <button class="wrench" id="wrench" title="Mode édition" aria-label="Mode édition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
   <div class="tools">
     <button id="exp" title="Copie la config (JSON) pour la sauvegarder ou la transférer">Exporter</button>
     <button id="imp" title="Charger un fichier .json (coller l'export dans un fichier texte)">Importer</button>
