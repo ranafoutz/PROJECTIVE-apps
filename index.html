@@ -100,17 +100,26 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     .pager i.on{background:var(--noir);transform:scale(1.3)}
   }
 
-  /* 4e page (mobile vertical seulement) : adresses des apps en texte */
+  /* adresses des apps en texte : 4e page sur mobile vertical ; sur ordinateur, seulement en mode édition */
   .addrs{display:none}
+  body.editing main .group.addrs{display:flex}
+  main .group.addrs{justify-content:center;align-items:stretch;-webkit-user-select:text;user-select:text}
+  .addrs h2{min-height:0;margin-bottom:18px;max-width:none;justify-content:flex-start;align-self:flex-start}
+  .addrs ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;width:100%}
+  .addrs li{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1.5px solid rgba(0,0,0,.25)}
+  .addrs li:last-child{border-bottom:0}
+  .addrs li img{width:58px;height:auto;flex:none}
+  .addrs .t{font-weight:800;font-size:17px;line-height:1.15;text-transform:uppercase}
+  .addrs .u{font-size:14px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+  @media not ((orientation:portrait) and (max-width:900px)){
+    /* ordinateur : bande pleine largeur sous les 3 groupes, adresses côte à côte */
+    main .group.addrs{flex:0 0 100%;min-width:0;margin-top:-10px}
+    .addrs h2{align-self:center;margin-bottom:14px;font-size:20px}
+    .addrs ul{flex-direction:row;justify-content:center;gap:clamp(24px,5vw,80px);width:auto}
+    .addrs li{border-bottom:0;padding-bottom:0}
+  }
   @media (orientation:portrait) and (max-width:900px){
-    main .group.addrs{display:flex;justify-content:center;align-items:stretch;padding:0 22px 70px;-webkit-user-select:text;user-select:text}
-    .addrs h2{min-height:0;margin-bottom:18px;max-width:none;justify-content:flex-start;align-self:flex-start}
-    .addrs ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px;width:100%}
-    .addrs li{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1.5px solid rgba(0,0,0,.25)}
-    .addrs li:last-child{border-bottom:0}
-    .addrs li img{width:58px;height:auto;flex:none}
-    .addrs .t{font-weight:800;font-size:17px;line-height:1.15;text-transform:uppercase}
-    .addrs .u{font-size:14px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+    main .group.addrs{display:flex;padding:0 22px 70px}
   }
 
   /* mode édition */
