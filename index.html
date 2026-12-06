@@ -631,17 +631,18 @@ function installSafeTopBand(zIndex) {
       const h = band.offsetHeight;
       if (!h) return;
       let color = "";
+      const riso = document.querySelector("canvas[data-riso], #riso");
       const els = document.elementsFromPoint(Math.round(window.innerWidth / 2), h + 1);
       for (const el of els) {
         if (el === band || el.tagName === "IFRAME") continue;
         for (let n = el; n; n = n.parentElement) {
           const c = getComputedStyle(n).backgroundColor;
-          if (opaque(c)) { color = c; break; }
+          if (opaque(c)) { color = riso && n.contains(riso) ? "transparent" : c; break; }
         }
         if (color) break;
       }
-      if (!color) color = getComputedStyle(document.body).backgroundColor;
-      if (!opaque(color)) color = getComputedStyle(document.documentElement).backgroundColor;
+      if (!color) color = riso ? "transparent" : getComputedStyle(document.body).backgroundColor;
+      if (!color) color = getComputedStyle(document.documentElement).backgroundColor;
       if (color && color !== last) { last = color; band.style.background = color; }
     };
     let raf = 0;
