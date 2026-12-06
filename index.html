@@ -119,6 +119,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   .addrs .t{font-weight:800;font-size:14px;line-height:1.15;text-transform:uppercase}
   .addrs .top .t{font-size:16px}
   .addrs .u{font-size:13px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+  .addrs a.u{display:block;color:inherit;text-decoration:underline;text-decoration-color:rgba(0,0,0,.35);text-underline-offset:2px;cursor:pointer;-webkit-user-drag:none}
   .addrs .u.none{opacity:.45;font-style:italic}
   @media (orientation:portrait) and (max-width:900px){
     main .group.addrs{display:flex;padding:70px 20px 70px;justify-content:flex-start;overflow-y:auto}
@@ -311,7 +312,7 @@ function render(){
   const ad=document.createElement('section'); ad.className='group addrs';
   const short=u=>esc(String(u).replace(/^https?:\/\//,'').replace(/\/$/,'')).replace(/\//g,'/<wbr>');
   const row=(it,cls)=>`<li class="${cls}"><span class="ic"><img src="${esc(it.img||BLANK)}" alt=""></span><div><div class="t">${esc(it.title)}</div>`+
-    (it.url?`<div class="u">${short(it.url)}</div>`:`<div class="u none">pas d'adresse</div>`)+`</div></li>`;
+    (it.url?`<a class="u" href="${esc(it.url)}" target="_blank" rel="noopener">${short(it.url)}</a>`:`<div class="u none">pas d'adresse</div>`)+`</div></li>`;
   ad.innerHTML='<h2>Adresses</h2><ul>'+data.map(g=>`<li class="grp"><ul>${row(g,'top')}${(g.mods||[]).map(m=>row(m,'sub')).join('')}</ul></li>`).join('')+'</ul>';
   main.appendChild(ad);
   if(typeof fitPages==='function') fitPages();
@@ -522,6 +523,7 @@ addEventListener('message',e=>{
 function closeFrame(){ if(frm.hidden) return; frm.hidden=true; }
 addEventListener('popstate',()=>closeFrame());
 // logo Projective (site de l'agence) et borne d'arcade : ouverts dans le lanceur aussi
+main.addEventListener('click',e=>{ const a=e.target.closest('.addrs a.u'); if(a && INAPP){ e.preventDefault(); openFrame(a.href); } });   // page Adresses : même comportement que les vignettes
 document.querySelectorAll('.brand .logo, .brand .arcade').forEach(a=>a.addEventListener('click',e=>{ if(INAPP){ e.preventDefault(); openFrame(a.href); } }));   // glisser depuis le bord gauche = retour
 // glisser depuis le bord gauche vers la droite = retour au lanceur (le geste « retour » de l'iPhone marche aussi)
 let sx=null;
