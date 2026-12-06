@@ -465,6 +465,13 @@ function openFrame(url){
   frm.hidden=false; frm.dataset.url=url;
 }
 // Data ou Stacking, affichés dans le cadre, demandent à ouvrir l'autre app : on l'ouvre ici (pas de cadre dans le cadre)
+// le logo Projective de la homepage d'une app demande à revenir au lanceur : on referme le cadre
+addEventListener('message',e=>{
+  const d=e.data; if(!d||d.type!=='projective-home') return;
+  if(![...frames.values()].some(f=>f.contentWindow===e.source)) return;
+  e.source.postMessage({type:'projective-ack',url:'https://apps.projective.dev/'},e.origin);
+  if(history.state&&history.state.frame) history.back(); else closeFrame();
+});
 addEventListener('message',e=>{
   const d=e.data; if(!d||d.type!=='projective-open'||typeof d.url!=='string') return;
   if(![...frames.values()].some(f=>f.contentWindow===e.source)) return;
