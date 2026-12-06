@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apps Projective</title>
 <meta name="description" content="Lanceur des apps Projective : Plannif BE, Base de données, Programmation stacking.">
 <meta name="theme-color" content="#82a56c">
@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Projective">
 <meta name="application-name" content="Projective">
 <!-- aperçus WhatsApp / réseaux sociaux -->
@@ -602,6 +603,58 @@ if(sb){
   draw();
   let t; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(()=>{ if(innerWidth>cw*1.05||innerHeight>ch*1.05||innerWidth<cw*0.7) draw(); },250); });
 })();
+</script>
+<script>
+function installSafeTopBand(zIndex) {
+  try {
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      navigator.standalone === true;
+    if (!standalone || document.getElementById("safe-top-band")) return;
+
+    const band = document.createElement("div");
+    band.id = "safe-top-band";
+    band.setAttribute("aria-hidden", "true");
+    band.style.cssText =
+      `position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:${zIndex};pointer-events:none;background:transparent`;
+    document.body.appendChild(band);
+    document.documentElement.classList.add("has-safe-band");
+
+    const opaque = (c) => {
+      const m = c.match(/rgba?\(([^)]+)\)/);
+      if (!m) return false;
+      const p = m[1].split(/[ ,/]+/).filter(Boolean);
+      return p.length < 4 || parseFloat(p[3]) > 0.5;
+    };
+    let last = "";
+    const update = () => {
+      const h = band.offsetHeight;
+      if (!h) return;
+      let color = "";
+      const els = document.elementsFromPoint(Math.round(window.innerWidth / 2), h + 1);
+      for (const el of els) {
+        if (el === band || el.tagName === "IFRAME") continue;
+        for (let n = el; n; n = n.parentElement) {
+          const c = getComputedStyle(n).backgroundColor;
+          if (opaque(c)) { color = c; break; }
+        }
+        if (color) break;
+      }
+      if (!color) color = getComputedStyle(document.body).backgroundColor;
+      if (!opaque(color)) color = getComputedStyle(document.documentElement).backgroundColor;
+      if (color && color !== last) { last = color; band.style.background = color; }
+    };
+    let raf = 0;
+    const soon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
+    ["scroll", "resize", "orientationchange", "popstate", "click", "transitionend", "animationend", "touchend"]
+      .forEach((ev) => window.addEventListener(ev, soon, { capture: true, passive: true }));
+    new MutationObserver(soon).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
+    window.setInterval(update, 600);
+    update();
+  } catch { /* noop */ }
+}
+
+installSafeTopBand(40);   // sous le cadre plein écran (#frm, z-index 50) qui a sa propre bande
 </script>
 </body>
 </html>
