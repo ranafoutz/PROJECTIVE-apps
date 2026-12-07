@@ -549,7 +549,7 @@ addEventListener('message',e=>{
   const d=e.data; if(!d||d.type!=='projective-home') return;
   if(![...frames.values()].some(f=>f.contentWindow===e.source)) return;
   e.source.postMessage({type:'projective-ack',url:'https://apps.projective.dev/'},e.origin);
-  if(history.state&&history.state.frame) history.back(); else closeFrame();
+  closeFrame();   // pas de history.back() : l'historique est partagé avec l'app dans le cadre, ça la ferait revenir à SA page précédente
 });
 addEventListener('message',e=>{
   const d=e.data; if(!d||d.type!=='projective-open'||typeof d.url!=='string') return;
