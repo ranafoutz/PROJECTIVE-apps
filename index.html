@@ -43,7 +43,8 @@ body.wait main{visibility:hidden}
   /* sites ouverts dans le lanceur (app installée) : plein écran, sans aucun bouton */
   #frm{position:fixed;inset:0;z-index:50;background:#fff}
   #frm[hidden]{display:none}
-  #frm iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  #frm iframe{position:absolute;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;background:#fff}
+  #fband{position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#fff;z-index:3;pointer-events:none}
   #frm iframe:not(.on){visibility:hidden}
   /* bande invisible le long du bord gauche : glisser vers la droite = retour au lanceur */
   #edge{position:absolute;left:0;top:0;bottom:0;width:16px;z-index:2;touch-action:none}
@@ -234,7 +235,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <main id="main"></main>
 <nav class="pager" id="pager" aria-hidden="true"></nav>
 <button id="chev" title="Adresses des sites" aria-label="Voir les adresses des sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
-<div id="frm" hidden><div id="edge" aria-hidden="true"></div></div>
+<div id="frm" hidden><div id="fband" aria-hidden="true"></div><div id="edge" aria-hidden="true"></div></div>
 <footer>
   <div class="left">
   <button class="wrench" id="wrench" title="Mode édition" aria-label="Mode édition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
@@ -548,7 +549,7 @@ twoStep(document.getElementById('rst'),'Tout effacer ? Re-clique',()=>{ data=str
    Chaque site garde son cadre ouvert en arrière-plan : on le retrouve là où on l'a laissé. */
 // app installée OU écran tactile (téléphone, tablette) : sur ordinateur, les sites restent dans un nouvel onglet
 const INAPP = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true || matchMedia('(pointer: coarse)').matches;
-const frm=document.getElementById('frm'), edge=document.getElementById('edge'), frames=new Map();
+const frm=document.getElementById('frm'), fband=document.getElementById('fband'), edge=document.getElementById('edge'), frames=new Map();
 function openFrame(url){
   const key=new URL(url).origin+new URL(url).pathname;
   let f=frames.get(key);
@@ -559,11 +560,18 @@ function openFrame(url){
     if(frames.size>6){ const [k,old]=frames.entries().next().value; old.remove(); frames.delete(k); }   // 6 sites gardés en mémoire max
   }
   frames.forEach(x=>x.classList.toggle('on',x===f));
+  fband.style.background=f.dataset.safe||'#fff';
+  try{ f.contentWindow.postMessage({type:'projective-safe-ping'},'*'); }catch(_){}
   if(frm.hidden) history.pushState({frame:1},'');
   frm.hidden=false; frm.dataset.url=url;
 }
 // Data ou Stacking, affichés dans le cadre, demandent à ouvrir l'autre app : on l'ouvre ici (pas de cadre dans le cadre)
 // le logo Projective de la homepage d'une app demande à revenir au lanceur : on referme le cadre
+// zone de sécurité du haut (encoche) : le cadre est posé sous elle, la bande prend la couleur du haut de l'app affichée
+addEventListener('message',e=>{
+  const d=e.data; if(!d||d.type!=='projective-safe'||typeof d.color!=='string') return;
+  for(const f of frames.values()) if(f.contentWindow===e.source){ f.dataset.safe=d.color; if(f.classList.contains('on')) fband.style.background=d.color; }
+});
 addEventListener('message',e=>{
   const d=e.data; if(!d||d.type!=='projective-home') return;
   if(![...frames.values()].some(f=>f.contentWindow===e.source)) return;
