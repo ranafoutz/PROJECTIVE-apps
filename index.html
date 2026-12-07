@@ -34,6 +34,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
+  /* pas d'ascenseur visible (le défilement reste actif) */
+  html,body,main,.addrs{scrollbar-width:none;-ms-overflow-style:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar,main::-webkit-scrollbar,.addrs::-webkit-scrollbar{display:none;width:0;height:0}
 *{-webkit-tap-highlight-color:transparent}
 body.wait main{visibility:hidden}
   #riso{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
