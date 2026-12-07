@@ -103,7 +103,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
   /* adresses des sites en texte : 4e page sur mobile vertical ; sur ordinateur, seulement en mode édition */
   .addrs{display:none}
-  body.editing main .group.addrs{display:flex}
+  body.editing main .group.addrs, body.show-addrs main .group.addrs{display:flex}
   main .group.addrs{justify-content:center;align-items:stretch;-webkit-user-select:text;user-select:text}
   .addrs h2{min-height:0;margin-bottom:14px;max-width:none;justify-content:flex-start;align-self:flex-start}
   .addrs ul{list-style:none;margin:0;padding:0}
@@ -132,6 +132,16 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     .addrs h2{align-self:center;font-size:20px}
     .addrs>ul{flex-direction:row;justify-content:center;align-items:flex-start;gap:clamp(24px,4vw,70px);width:auto}
     .addrs li.grp>ul{border-bottom:0;padding-bottom:0}
+  }
+  /* ordinateur : chevron en bas d'écran → page des adresses */
+  #chev{display:none}
+  @media not ((orientation:portrait) and (max-width:900px)){
+    #chev{display:flex;position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;width:44px;height:30px;
+      align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:var(--noir);opacity:.55;transition:opacity .2s}
+    #chev:hover{opacity:1}
+    #chev svg{width:26px;height:26px;transition:transform .3s}
+    body.show-addrs #chev svg{transform:rotate(180deg)}
+    body.show-addrs main .group.addrs{min-height:100vh;justify-content:center;margin-top:0}
   }
 
   /* mode édition */
@@ -211,6 +221,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <canvas id="riso" aria-hidden="true"></canvas>
 <main id="main"></main>
 <nav class="pager" id="pager" aria-hidden="true"></nav>
+<button id="chev" title="Adresses des sites" aria-label="Voir les adresses des sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
 <div id="frm" hidden><div id="edge" aria-hidden="true"></div></div>
 <footer>
   <div class="left">
@@ -524,6 +535,11 @@ addEventListener('message',e=>{
 function closeFrame(){ if(frm.hidden) return; frm.hidden=true; }
 addEventListener('popstate',()=>closeFrame());
 // logo Projective (site de l'agence) et borne d'arcade : ouverts dans le lanceur aussi
+document.getElementById('chev').addEventListener('click',()=>{
+  const on=document.body.classList.toggle('show-addrs');
+  if(on){ const t=document.querySelector('.addrs'); setTimeout(()=>t&&t.scrollIntoView({behavior:'smooth',block:'start'}),30); }
+  else scrollTo({top:0,behavior:'smooth'});
+});
 main.addEventListener('click',e=>{ const a=e.target.closest('.addrs a.u'); if(a && INAPP){ e.preventDefault(); openFrame(a.href); } });   // page Adresses : même comportement que les vignettes
 document.querySelectorAll('.brand .logo, .brand .arcade').forEach(a=>a.addEventListener('click',e=>{ if(INAPP){ e.preventDefault(); openFrame(a.href); } }));   // glisser depuis le bord gauche = retour
 // glisser depuis le bord gauche vers la droite = retour au lanceur (le geste « retour » de l'iPhone marche aussi)
