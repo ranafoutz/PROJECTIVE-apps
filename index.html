@@ -51,7 +51,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     display:flex;flex-direction:column;min-height:100vh;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   main{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(24px,6vw,110px);
-    flex-wrap:wrap;padding:60px 24px 40px}
+    flex-wrap:wrap;padding:50px 24px;min-height:var(--arcade-top,0px)}
   .group{display:flex;flex-direction:column;align-items:center;min-width:300px}
   .orbit{position:relative}
   .orbit>.tile{position:absolute}
@@ -78,7 +78,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   .add{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(0,0,0,.45);background:none;
     color:rgba(0,0,0,.55);font-size:20px;cursor:pointer;align-self:center;opacity:0;transition:opacity .2s;margin-top:16px}
   body.editing .add{opacity:1}
-  body:not(.editing) .add{visibility:hidden}
+  body:not(.editing) .add{display:none}
 
   .tile.nolink .disc{animation:shake .35s}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -94,7 +94,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
       overscroll-behavior:contain;-webkit-overflow-scrolling:touch;pointer-events:auto}
     html body .brand{z-index:2;pointer-events:none}
     html body .brand .arcade,html body .brand .logo{pointer-events:auto}
-    main .group{height:100svh;justify-content:center;padding-bottom:70px;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;width:100%}
+    main .group{height:100svh;justify-content:center;padding-bottom:calc(100svh - var(--arcade-top,calc(100svh - 70px)));scroll-snap-align:start;scroll-snap-stop:always;min-width:0;width:100%}
     footer{height:0}
     .pager{display:flex;flex-direction:column;gap:9px;position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20}
     .pager i{width:7px;height:7px;border-radius:50%;background:rgba(17,17,17,.25);transition:background .2s,transform .2s}
@@ -398,12 +398,29 @@ pinDlg.addEventListener('keydown',e=>{
 
 /* mobile vertical : ajuste la taille de chaque groupe à l'écran + points de pagination */
 const portrait=matchMedia('(orientation:portrait) and (max-width:900px)');
+/* les packs d'icônes se centrent en hauteur entre le haut de l'écran et le haut de la borne d'arcade */
+function setArcadeTop(){
+  const a=document.querySelector('.brand .arcade'); if(!a) return;
+  const t=a.getBoundingClientRect().top; if(t>0) document.documentElement.style.setProperty('--arcade-top',Math.round(t)+'px');
+}
+addEventListener('resize',setArcadeTop); addEventListener('orientationchange',setArcadeTop);
+addEventListener('load',setArcadeTop);
+{ const ai=document.querySelector('.brand .arcade img'); if(ai) ai.addEventListener('load',setArcadeTop); }
 function fitPages(){
+  setArcadeTop();
   document.querySelectorAll('.orbit').forEach(o=>{
     o.style.zoom='';
     if(!portrait.matches) return;
     const w=o.offsetWidth, h=o.offsetHeight;
     o.style.zoom=Math.min(.75*innerWidth/w,(innerHeight-250)/h);   // 70 % de la largeur, sans dépasser la hauteur
+  });
+  // l'orbite réserve un peu de vide sous la dernière pastille : on le retire pour centrer ce qui se voit
+  document.querySelectorAll('.orbit').forEach(o=>{
+    o.style.marginBottom='';
+    const tiles=[...o.querySelectorAll('.tile')]; if(!tiles.length) return;
+    const slack=o.getBoundingClientRect().bottom-Math.max(...tiles.map(t=>t.getBoundingClientRect().bottom));
+    const z=parseFloat(o.style.zoom)||1;
+    if(slack>0) o.style.marginBottom=(-slack/z)+'px';
   });
   const pager=document.getElementById('pager'); pager.innerHTML='';
   if(!portrait.matches) return;
