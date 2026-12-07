@@ -32,7 +32,7 @@
 <meta name="twitter:image" content="https://apps.projective.dev/icons/og-image.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
 <style>
   /* pas d'ascenseur visible (le défilement reste actif) */
   html,body,main,.addrs{scrollbar-width:none;-ms-overflow-style:none}
@@ -61,7 +61,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   .orbit{position:relative}
   .orbit>.tile{position:absolute}
   .group h2{font-weight:800;font-size:clamp(24px,2.6vw,34px);line-height:1.05;text-align:center;
-    margin:0 0 22px;min-height:2.1em;max-width:320px;justify-content:center;display:flex;align-items:flex-end;text-transform:uppercase;letter-spacing:.01em}
+    margin:0 0 22px;min-height:2.1em;max-width:320px;justify-content:center;display:flex;align-items:center;text-transform:uppercase;letter-spacing:.01em}
 
   .tile{position:relative;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation;color:inherit;text-decoration:none;font:inherit;-webkit-user-drag:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -180,6 +180,15 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   .brand .hint{position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap}
   .hint{font-size:11px;opacity:.6;letter-spacing:0;color:var(--noir);text-align:right}
 
+  /* réglages des titres (éditeur d'application) */
+  #tStyle[hidden]{display:none}
+  .switch{display:flex;align-items:center;gap:10px;font-size:14px;opacity:1;margin:12px 0 4px;cursor:pointer}
+  .switch input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:42px;height:24px;border:2px solid var(--noir);border-radius:20px;background:#fff;position:relative;cursor:pointer}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--noir);transition:transform .2s}
+  .switch input:checked{background:var(--vert)}
+  .switch input:checked::after{transform:translateX(18px)}
+  #fWeight{width:100%;font:15px "Bricolage Grotesque",sans-serif;padding:9px 11px;border:2px solid var(--noir);border-radius:10px;background:#fff}
+
   /* modale */
   dialog{border:3px solid var(--noir);border-radius:18px;box-shadow:8px 8px 0 var(--noir);padding:26px;
     width:min(420px,92vw);font-family:"Bricolage Grotesque",sans-serif;background:#fbf7f2}
@@ -255,6 +264,11 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     <div><label class="filebtn">Changer l'image…<input type="file" id="pFile" accept="image/*"></label>
     <div class="pastehint">ou colle une capture (Ctrl+V)<br>ou glisse une image ici</div></div></div>
   <label for="fTitle">Titre</label><input type="text" id="fTitle">
+  <div id="tStyle">
+    <label class="switch"><input type="checkbox" role="switch" id="fCase">Respecter la casse</label>
+    <label for="fWeight">Graisse (casse et graisse valent pour tous les titres)</label>
+    <select id="fWeight"><option value="200">Extra-léger</option><option value="300">Léger</option><option value="400">Normal</option><option value="500">Moyen</option><option value="600">Demi-gras</option><option value="700">Gras</option><option value="800">Extra-gras</option></select>
+  </div>
   <label for="fUrl">Lien</label><input type="url" id="fUrl" placeholder="https://…">
   <label for="fImg">…ou URL d'image</label><input type="url" id="fImg" placeholder="https://…/image.png">
   <div class="row">
@@ -317,6 +331,7 @@ function render(){
   data.forEach((g,gi)=>{
     const el=document.createElement('section'); el.className='group';
     el.innerHTML=`<h2>${esc(g.title)}</h2>`;
+    const h=el.firstChild; h.style.textTransform=g.keepCase?'none':''; h.style.fontWeight=g.weight||'';
     el.appendChild(orbit(g,gi,lay[gi],Y0,Y1));
     const add=document.createElement('button'); add.className='add'; add.title='Ajouter un module'; add.textContent='+';
     add.onclick=()=>{ g.mods.push({title:'Nouveau module',url:'',img:''}); save(); render(); openEdit({gi,mi:g.mods.length-1}); };
@@ -460,6 +475,8 @@ function openEdit(r){
   document.getElementById('dlgTitle').textContent = r.mi==null ? 'Modifier l\'application' : 'Modifier le module';
   document.getElementById('bDel').style.display = r.mi==null ? 'none' : '';
   fT.value=it.title||''; fU.value=it.url||''; curImg=it.img||''; fI.value=curImg.startsWith('data:')?'':curImg;
+  document.getElementById('tStyle').hidden = r.mi!=null;
+  document.getElementById('fCase').checked=!!it.keepCase; document.getElementById('fWeight').value=it.weight||'800';
   pImg.src=curImg||BLANK; dlg.showModal();
 }
 fI.addEventListener('input',()=>{ if(fI.value){ curImg=fI.value; pImg.src=curImg; } });
@@ -498,6 +515,8 @@ document.getElementById('bOk').onclick=async()=>{
     ok.disabled=false; ok.textContent='Enregistrer'; }
   it.title=fT.value.trim()||'Sans titre';
   let u=fU.value.trim(); if(u && !/^[a-z]+:/i.test(u)) u='https://'+u; it.url=u; it.img=img;
+  if(target.mi==null){ const keepCase=document.getElementById('fCase').checked, weight=document.getElementById('fWeight').value;
+    data.forEach(g=>{ g.keepCase=keepCase; g.weight=weight; }); }   // même style pour tous les titres
   save(); dlg.close(); render();
 };
 document.getElementById('bCancel').onclick=()=>dlg.close();
