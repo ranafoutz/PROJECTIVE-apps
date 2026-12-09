@@ -140,19 +140,30 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
 
   /* 5e page : tous les raccourcis (apps et modules) à la même taille, comme des icônes d'écran d'accueil iPhone */
-  .apps .grid{display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,5vw,28px);width:100%;padding:0 14px;box-sizing:border-box}
-  .apps .col{display:flex;flex-direction:column;gap:20px;width:min(92px,26vw);min-width:0}
+  .apps .grid{display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,min(92px,26vw));grid-template-rows:repeat(var(--rows,4),auto);justify-content:center;gap:20px clamp(12px,5vw,28px);width:100%;padding:0 14px;box-sizing:border-box}
   .apps .ico{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;color:inherit;text-decoration:none;cursor:pointer;-webkit-user-drag:none;-webkit-touch-callout:none}
   .apps .ico .sq{width:100%;aspect-ratio:1;border-radius:22.5%;overflow:hidden;border:2px solid var(--noir);background:#f6eef3;box-sizing:border-box;transition:transform .15s}
   .apps a.ico:active .sq{transform:scale(.92)}
   .apps .ico img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
   .apps .ico .l{font-size:10.5px;font-weight:600;line-height:1.15;height:2.3em;min-height:2.3em;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word;hyphens:manual}
   .apps .ico.none{opacity:.7;cursor:default}
+  .apps .ico{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* mode édition : toucher = changer l'image carrée, appui long = déplacer (comme sur iPhone) */
+  body.editing .apps .ico{cursor:grab}
+  body.editing .apps .ico .sq{outline:2.5px dashed var(--vert-f);outline-offset:3px;animation:jig .28s ease-in-out infinite alternate}
+  body.editing .apps .ico:nth-child(2n) .sq{animation-delay:-.14s}
+  body.editing .apps .ico.none{opacity:1}
+  @keyframes jig{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+  .apps .ico.ph{opacity:.25!important}
+  .apps .ico.dragclone{position:fixed;z-index:60;pointer-events:none;margin:0;opacity:.96;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+  .apps .ico.dragclone .sq{animation:none!important;transform:scale(1.12)}
+  dialog.sqmode label[for=fTitle],dialog.sqmode #fTitle,dialog.sqmode label[for=fUrl],dialog.sqmode #fUrl,dialog.sqmode #tStyle{display:none}
+  dialog.sqmode .disc{border-radius:22.5%}
+
   @media not ((orientation:portrait) and (max-width:900px)){
     body>.group.apps{width:100%;min-height:100vh;justify-content:center;align-items:center;padding:60px 24px 90px;box-sizing:border-box}
-    /* ordinateur : grille 6 colonnes × 2 lignes (les colonnes de modules ne servent qu'au mobile) */
-    .apps .grid{display:grid;grid-template-columns:repeat(6,96px);gap:30px 28px;width:auto}
-    .apps .col{display:contents}
+    /* ordinateur : grille 6 colonnes × 2 lignes, remplie ligne par ligne */
+    .apps .grid{grid-auto-flow:row;grid-template-columns:repeat(6,96px);grid-template-rows:none;gap:30px 28px;width:auto}
     .apps .ico .l{font-size:12px}
   }
   /* ordinateur : chevron en bas d'écran → page des adresses */
@@ -291,6 +302,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   <label for="fImg">…ou URL d'image</label><input type="url" id="fImg" placeholder="https://…/image.png">
   <div class="row">
     <button class="del" id="bDel">Supprimer</button>
+    <button id="bSqReset" hidden>Image ronde</button>
     <button id="bCancel">Annuler</button>
     <button class="ok" id="bOk">Enregistrer</button>
   </div>
@@ -364,9 +376,13 @@ function render(){
   ad.innerHTML='<h2>Adresses</h2><ul>'+data.map(g=>`<li class="grp"><ul>${row(g,'top')}${(g.mods||[]).map(m=>row(m,'sub')).join('')}</ul></li>`).join('')+'</ul>';
   // 5e page : tous les raccourcis (apps puis leurs modules) en grille d'icônes identiques, reconstruite elle aussi à chaque modification
   const ap=document.createElement('section'); ap.className='group apps';
-  const ico=it=>{ const inner=`<span class="sq"><img src="${esc(it.img||BLANK)}" alt=""></span><span class="l">${esc(it.title)}</span>`;
-    return it.url?`<a class="ico" href="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(it.title)}">${inner}</a>`:`<div class="ico none" title="${esc(it.title)} (pas d'adresse)">${inner}</div>`; };
-  ap.innerHTML='<div class="grid">'+data.map(g=>`<div class="col">${[g,...(g.mods||[])].map(ico).join('')}</div>`).join('')+'</div>';
+  const refs=data.flatMap((g,gi)=>[{it:g,gi,mi:null},...(g.mods||[]).map((m,mi)=>({it:m,gi,mi}))]);
+  refs.forEach((r,i)=>r.k=(typeof r.it.pos==='number')?r.it.pos:1000+i);   // ordre choisi à la main ; les nouveaux éléments se rangent à la fin
+  refs.sort((x,y)=>x.k-y.k);
+  const ico=r=>{ const it=r.it, inner=`<span class="sq"><img src="${esc(it.sq||it.img||BLANK)}" alt=""></span><span class="l">${esc(it.title)}</span>`,
+      at=`data-gi="${r.gi}" data-mi="${r.mi??''}"`;
+    return it.url?`<a class="ico" ${at} href="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(it.title)}">${inner}</a>`:`<div class="ico none" ${at} title="${esc(it.title)} (pas d'adresse)">${inner}</div>`; };
+  ap.innerHTML=`<div class="grid" style="--rows:${Math.ceil(refs.length/3)}">`+refs.map(ico).join('')+'</div>';
   window._addrs=ad; window._apps=ap; placeAddrs();
   if(typeof fitPages==='function') fitPages();
 }
@@ -481,7 +497,7 @@ addEventListener('resize',fitPages); portrait.addEventListener?.('change',fitPag
 /* bouton clé à molette : entrée (code PIN) / sortie du mode édition */
 const hint=document.getElementById('hint');
 function setEditing(on){ document.body.classList.toggle('editing',on); render();
-  hint.textContent = on ? 'mode édition : clique sur un médaillon pour le modifier' : ''; }
+  hint.textContent = on ? 'mode édition : clique pour modifier · icônes : appui long = déplacer' : ''; }
 document.getElementById('wrench').onclick=()=>{
   if(document.body.classList.contains('editing')) setEditing(false);
   else askPin(()=>setEditing(true));
@@ -491,13 +507,15 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !document.queryS
 /* édition */
 const dlg=document.getElementById('dlg'), fT=document.getElementById('fTitle'), fU=document.getElementById('fUrl'),
       fI=document.getElementById('fImg'), pImg=document.getElementById('pImg'), pFile=document.getElementById('pFile');
-let cur=null, curImg='';
+let cur=null, curImg='', curImg0='';
 function itemOf(r){ return r.mi==null ? data[r.gi] : data[r.gi].mods[r.mi]; }
 function openEdit(r){
   cur=r; const it=itemOf(r);
-  document.getElementById('dlgTitle').textContent = r.mi==null ? 'Modifier l\'application' : 'Modifier le module';
-  document.getElementById('bDel').style.display = r.mi==null ? 'none' : '';
-  fT.value=it.title||''; fU.value=it.url||''; curImg=it.img||''; fI.value=curImg.startsWith('data:')?'':curImg;
+  dlg.classList.toggle('sqmode',!!r.sq);
+  document.getElementById('bSqReset').hidden=!(r.sq && it.sq);
+  document.getElementById('dlgTitle').textContent = r.sq ? 'Icône carrée : '+(it.title||'') : r.mi==null ? 'Modifier l\'application' : 'Modifier le module';
+  document.getElementById('bDel').style.display = (r.sq || r.mi==null) ? 'none' : '';
+  fT.value=it.title||''; fU.value=it.url||''; curImg=(r.sq?(it.sq||it.img):it.img)||''; curImg0=curImg; fI.value=curImg.startsWith('data:')?'':curImg;
   document.getElementById('tStyle').hidden = r.mi!=null;
   document.getElementById('fCase').checked=!!it.keepCase; document.getElementById('fWeight').value=it.weight||'800';
   pImg.src=curImg||BLANK; dlg.showModal();
@@ -508,7 +526,7 @@ fI.addEventListener('input',()=>{ if(fI.value){ curImg=fI.value; pImg.src=curImg
 function useImageFile(f){
   if(!f || !f.type.startsWith('image/')) return;
   const img=new Image(); img.onload=()=>{
-    const s=Math.min(img.width,img.height), out=Math.min(cur&&cur.mi!=null?160:420,s), c=document.createElement('canvas'); c.width=c.height=out;   // 2× la taille affichée : net sur iPhone, sans poids inutile
+    const s=Math.min(img.width,img.height), out=Math.min(cur&&cur.sq?360:cur&&cur.mi!=null?160:420,s), c=document.createElement('canvas'); c.width=c.height=out;   // 2× la taille affichée : net sur iPhone, sans poids inutile
     const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,out,out);   // fond blanc si l'image a de la transparence
     ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,out,out);
     curImg=c.toDataURL('image/jpeg',.82); pImg.src=curImg; fI.value=''; URL.revokeObjectURL(img.src);
@@ -536,6 +554,7 @@ document.getElementById('bOk').onclick=async()=>{
   if(sb && img.startsWith('data:')){ ok.disabled=true; ok.textContent='Envoi…';
     try{ img=await sbUpload(img); }catch(e){ console.warn('Image gardée dans la config', e); }
     ok.disabled=false; ok.textContent='Enregistrer'; }
+  if(target.sq){ if(img!==curImg0) it.sq=img; save(); dlg.close(); render(); return; }   // icône carrée de la page des raccourcis : on ne touche qu'à l'image
   it.title=fT.value.trim()||'Sans titre';
   let u=fU.value.trim(); if(u && !/^[a-z]+:/i.test(u)) u='https://'+u; it.url=u; it.img=img;
   if(target.mi==null){ const keepCase=document.getElementById('fCase').checked, weight=document.getElementById('fWeight').value;
@@ -543,6 +562,8 @@ document.getElementById('bOk').onclick=async()=>{
   save(); dlg.close(); render();
 };
 document.getElementById('bCancel').onclick=()=>dlg.close();
+document.getElementById('bSqReset').onclick=()=>{ const it=itemOf(cur); delete it.sq; save(); dlg.close(); render(); };
+dlg.addEventListener('close',()=>dlg.classList.remove('sqmode'));
 function twoStep(btn,label,fn){ btn.onclick=()=>{
   if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent=btn.dataset.orig; fn(); return; }
   btn.dataset.orig=btn.textContent; btn.dataset.armed=1; btn.textContent=label;
@@ -624,6 +645,55 @@ let sx=null;
 edge.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; },{passive:true});
 edge.addEventListener('touchmove',e=>{ if(sx!==null && e.touches[0].clientX-sx>50){ sx=null; if(history.state&&history.state.frame) history.back(); else closeFrame(); } },{passive:true});
 edge.addEventListener('touchend',()=>{ sx=null; });
+
+/* ===== page des raccourcis : en mode édition, appui long puis glisser = changer l'ordre (comme sur iPhone) ===== */
+(function(){
+  const editing=()=>document.body.classList.contains('editing');
+  let timer=null, drag=null, sx=0, sy=0, noClickUntil=0;
+  const grid=()=>document.querySelector('.apps .grid');
+  const refOf=el=>({gi:+el.dataset.gi, mi:el.dataset.mi===''?null:+el.dataset.mi, sq:true});
+  document.addEventListener('pointerdown',e=>{
+    if(!editing() || e.button>0) return;
+    const ic=e.target.closest('.apps .ico'); if(!ic || ic.classList.contains('dragclone')) return;
+    sx=e.clientX; sy=e.clientY; clearTimeout(timer);
+    timer=setTimeout(()=>{ timer=null; start(ic,e.clientX,e.clientY); },350);
+  });
+  function start(ic,x,y){
+    const r=ic.getBoundingClientRect(), g=grid(); if(!g) return;
+    const c=ic.cloneNode(true); c.classList.add('dragclone'); c.removeAttribute('href');
+    c.style.width=r.width+'px'; c.style.left=r.left+'px'; c.style.top=r.top+'px';
+    g.appendChild(c); ic.classList.add('ph');
+    drag={el:ic,clone:c,dx:x-r.left,dy:y-r.top};
+    try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){}
+  }
+  document.addEventListener('pointermove',e=>{
+    if(timer && Math.hypot(e.clientX-sx,e.clientY-sy)>10){ clearTimeout(timer); timer=null; }   // le doigt bouge avant l'appui long : c'est un défilement
+    if(!drag) return;
+    drag.clone.style.left=(e.clientX-drag.dx)+'px'; drag.clone.style.top=(e.clientY-drag.dy)+'px';
+    const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.apps .ico:not(.dragclone)');
+    if(t && t!==drag.el){
+      const kids=[...grid().children].filter(k=>!k.classList.contains('dragclone'));
+      if(kids.indexOf(t)>kids.indexOf(drag.el)) t.after(drag.el); else t.before(drag.el);
+    }
+  });
+  function end(){
+    clearTimeout(timer); timer=null;
+    if(!drag) return;
+    const g=grid(); drag.clone.remove(); drag.el.classList.remove('ph');
+    [...g.children].filter(k=>!k.classList.contains('dragclone')).forEach((k,i)=>{ const r=refOf(k); const it=r.mi==null?data[r.gi]:data[r.gi].mods[r.mi]; it.pos=i; });
+    drag=null; noClickUntil=Date.now()+400; save();
+  }
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+  document.addEventListener('touchmove',e=>{ if(drag) e.preventDefault(); },{passive:false});   // pendant le glissé, la page ne défile pas
+  document.addEventListener('contextmenu',e=>{ if(editing() && e.target.closest('.apps .ico')) e.preventDefault(); });
+  // toucher (sans appui long) une icône en mode édition : changer son image carrée, au lieu d'ouvrir le site
+  document.addEventListener('click',e=>{
+    const ic=e.target.closest('.apps .ico'); if(!ic || !editing()) return;
+    e.preventDefault(); e.stopPropagation();
+    if(Date.now()<noClickUntil || drag) return;
+    openEdit(refOf(ic));
+  },true);
+})();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* Avec Supabase : on attend la version partagée (1,5 s max) avant d'afficher, pour ne jamais montrer
    d'anciennes images ou d'anciens titres qui seraient remplacés une seconde plus tard. */
