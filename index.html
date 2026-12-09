@@ -31,6 +31,7 @@
 <meta name="twitter:description" content="Plannif BE · Base de données · Programmation stacking">
 <meta name="twitter:image" content="https://apps.projective.dev/icons/og-image.png">
 
+<link rel="preconnect" href="https://ghwmleyulgkfeyyubisj.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
 <style>
@@ -380,7 +381,7 @@ function render(){
   const refs=data.flatMap((g,gi)=>[{it:g,gi,mi:null},...(g.mods||[]).map((m,mi)=>({it:m,gi,mi}))]);
   refs.forEach((r,i)=>r.k=(typeof r.it.pos==='number')?r.it.pos:1000+i);   // ordre choisi à la main ; les nouveaux éléments se rangent à la fin
   refs.sort((x,y)=>x.k-y.k);
-  const ico=r=>{ const it=r.it, inner=`<span class="sq"><img src="${esc(it.sq||it.img||BLANK)}" alt=""></span><span class="l">${esc(it.title)}</span>`,
+  const ico=r=>{ const it=r.it, inner=`<span class="sq"><img src="${esc(it.sq||it.img||BLANK)}" alt="" decoding="async"></span><span class="l">${esc(it.title)}</span>`,
       at=`data-gi="${r.gi}" data-mi="${r.mi??''}"`;
     return it.url?`<a class="ico" ${at} href="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(it.title)}">${inner}</a>`:`<div class="ico none" ${at} title="${esc(it.title)} (pas d'adresse)">${inner}</div>`; };
   ap.innerHTML=`<div class="grid" style="--rows:${Math.ceil(refs.length/3)}">`+refs.map(ico).join('')+'</div>';
@@ -420,7 +421,7 @@ function tile(item,kind,ref){
   if(item.url && !document.body.classList.contains('editing')){ t.href=item.url; t.target='_blank'; t.rel='noopener'; }
   else { t.setAttribute('role','button'); t.tabIndex=0; }
   t.title=item.url||'(pas de lien)';
-  t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt=""></span>`+
+  t.innerHTML=`<span class="disc"><img src="${esc(item.img||BLANK)}" alt="" decoding="async" fetchpriority="high"></span>`+
     (kind==='mod'?`<span class="lbl">${esc(item.title)}</span>`:'');
   t.addEventListener('click',e=>{
     if(document.body.classList.contains('editing')){ e.preventDefault(); openEdit(ref); return; }
