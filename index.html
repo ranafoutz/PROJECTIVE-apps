@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Apps Projective</title>
 <meta name="description" content="Lanceur des apps Projective : Plannif BE, Base de données, Programmation stacking.">
 <meta name="theme-color" content="#82a56c">
@@ -47,6 +47,7 @@ body.wait main{visibility:hidden}
   #frm iframe:not(.on){visibility:hidden}
   #fband{position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:3;pointer-events:none;background:transparent}
   /* bande invisible le long du bord gauche : glisser vers la droite = retour au lanceur */
+  html,body{touch-action:pan-x pan-y}   /* pas de pincement pour zoomer */
   #edge{position:absolute;left:0;top:0;bottom:0;width:16px;z-index:2;touch-action:none}
 
 a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
@@ -694,6 +695,11 @@ edge.addEventListener('touchend',()=>{ sx=null; });
     openEdit(refOf(ic));
   },true);
 })();
+
+/* pas de zoom au pincement ni au double-toucher (iOS ignore la balise viewport pour ça) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1 || (e.scale&&e.scale!==1)) e.preventDefault(); },{passive:false});
+let lastTap=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTap<300 && e.target.closest && !e.target.closest('input,textarea,select')) e.preventDefault(); lastTap=n; },{passive:false});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* Avec Supabase : on attend la version partagée (1,5 s max) avant d'afficher, pour ne jamais montrer
    d'anciennes images ou d'anciens titres qui seraient remplacés une seconde plus tard. */
