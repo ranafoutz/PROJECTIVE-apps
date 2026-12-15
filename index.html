@@ -258,9 +258,17 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   .pad button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   .pad .ghost{border:none;background:none;font-size:24px}
   .pad .ghost:active{background:none;opacity:.5}
+  /* pastille « hors ligne / connexion faible » (haut de l'écran, discrète, ne gêne aucun clic) */
+  #net{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-14px);z-index:30;pointer-events:none;
+    display:flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border-radius:99px;background:var(--noir);color:#fff;
+    font:600 12px/1 inherit;font-family:inherit;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}
+  #net.on{opacity:.92;transform:translate(-50%,0)}
+  #net svg{width:14px;height:14px;flex:none}
+  #net.weak svg .x{display:none}
 </style>
 </head>
 <body>
+<div id="net" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r=".6" fill="currentColor"/><path class="x" d="M3 3l18 18"/></svg><span id="netTxt">Hors ligne</span></div>
 <canvas id="riso" aria-hidden="true"></canvas>
 <main id="main"></main>
 <nav class="pager" id="pager" aria-hidden="true"></nav>
@@ -743,6 +751,38 @@ if(sb){
   }).catch(e=>{ console.warn('Lecture Supabase impossible (copie locale gardée)', e); if(first){ clearTimeout(t); render(); show(); } });
 } else render();
 if(!sb) warm();
+
+/* ===== Pastille « Hors ligne » / « Connexion faible » =====
+   Visible tant qu'il n'y a pas de réseau ou que le réseau est mauvais. On ne se fie pas au seul voyant du téléphone
+   (iPhone : pas d'info de débit, et « connecté » ne veut pas dire « ça passe ») : on fait un petit test réel vers Supabase. */
+(function(){
+  const el=document.getElementById('net'), txt=document.getElementById('netTxt'); if(!el) return;
+  const SLOW=2500, TIMEOUT=6000, EVERY=30000;
+  const show=state=>{                      // state : null | 'weak' | 'off'
+    el.classList.toggle('on',!!state); el.classList.toggle('weak',state==='weak');
+    if(state) txt.textContent = state==='off' ? 'Hors ligne' : 'Connexion faible';
+  };
+  let busy=false;
+  async function probe(){
+    if(busy) return; busy=true;
+    if(!navigator.onLine){ show('off'); busy=false; return; }
+    const ac=new AbortController(), to=setTimeout(()=>ac.abort(),TIMEOUT), t0=performance.now();
+    try{
+      const r=await fetch(SB_URL+'/rest/v1/lanceur_config?id=eq.1&select=id',{headers:{apikey:SB_KEY},cache:'no-store',signal:ac.signal});
+      if(!r.ok) throw 0;
+      const ms=performance.now()-t0, c=navigator.connection;
+      const bad=ms>SLOW || (c && (/(^|-)2g$/.test(c.effectiveType||'')));
+      show(bad?'weak':null);
+    }catch(e){ show(navigator.onLine?'weak':'off'); }
+    finally{ clearTimeout(to); busy=false; }
+  }
+  addEventListener('offline',()=>show('off'));
+  addEventListener('online',probe);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) probe(); });
+  if(!navigator.onLine) show('off');
+  probe(); setInterval(()=>{ if(!document.hidden) probe(); },EVERY);
+})();
+
 </script>
 <script>
 /* ===== Fond « risographie » =====
