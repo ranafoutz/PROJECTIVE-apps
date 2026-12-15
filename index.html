@@ -717,6 +717,9 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catc
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const preload=urls=>Promise.all(urls.map(u=>new Promise(ok=>{ const i=new Image(); i.onload=i.onerror=()=>ok(); i.src=u; })));
 const imgsOf=d=>(d||[]).flatMap(g=>[g.img,...(g.mods||[]).map(m=>m.img)]).filter(u=>u&&!/^data:/.test(u));
+/* Hors ligne dès la 1re visite : une fois la page affichée, on « touche » toutes les images de la config
+   (le service worker les garde) pour qu'aucune ne manque quand le réseau disparaît. */
+const warm=()=>{ const go=()=>preload(imgsOf(data)); (window.requestIdleCallback||setTimeout)(go,1500); };
 if(sb){
   const first=!HAD_LOCAL;
   if(first) document.body.classList.add('wait'); else render();
@@ -734,8 +737,10 @@ if(sb){
       if(!first) render();
     } else sbSave(data).catch(()=>{});                             // base encore vide : on y met la config de cet appareil
     if(first){ clearTimeout(t); render(); show(); }
+    warm();
   }).catch(e=>{ console.warn('Lecture Supabase impossible (copie locale gardée)', e); if(first){ clearTimeout(t); render(); show(); } });
 } else render();
+if(!sb) warm();
 </script>
 <script>
 /* ===== Fond « risographie » =====
