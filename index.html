@@ -312,19 +312,21 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
 <script>
 const IMG = {"album": "img/album.jpg", "bdd": "img/bdd.jpg", "hebdo": "img/hebdo.jpg", "pdc1": "img/pdc1.jpg", "pdc2": "img/pdc2.jpg", "pdc3": "img/pdc3.jpg", "pjv": "img/pjv.jpg", "plannif": "img/plannif.jpg", "pointage": "img/pointage.jpg", "postures": "img/postures.jpg", "rse": "img/rse.jpg", "stacking": "img/stacking.jpg"};
+/* Copie de la config partagée (Supabase) du 15 déc. 2026 : sert de valeurs par défaut au tout premier lancement
+   ou si la base est vide. La base reste la référence (modifs faites depuis le lanceur). */
 const DEFAULT = [
-  {id:'g3', title:'Programmation stacking', url:'https://stacking-projective.lovable.app/stacking/sommaire', img:IMG.stacking, mods:[
-    {title:'Album photo', url:'https://stacking-projective.lovable.app/postures/projects', img:IMG.album},
-    {title:'Postures de travail', url:'https://stacking-projective.lovable.app/postures', img:IMG.postures},
-    {title:'Plans de charge', url:'', img:IMG.pdc3}]},
-  {id:'g2', title:'Base de données', url:'https://projective-data.lovable.app', img:IMG.bdd, mods:[
-    {title:'Bibliothèque PJV', url:'', img:IMG.pjv},
-    {title:'Pointage présence', url:'', img:IMG.pointage},
-    {title:'Eval RSE', url:'', img:IMG.rse}]},
-  {id:'g1', title:'Plannif BE', url:'https://projective-planning.lovable.app/gantt', img:IMG.plannif, mods:[
-    {title:'Plans de charge', url:'', img:IMG.pdc1},
-    {title:'Planning hebdo', url:'', img:IMG.hebdo},
-    {title:'Plans de charge', url:'', img:IMG.pdc2}]}
+  {id:'g3', title:'Programmation Stacking', url:'https://stacking-projective.lovable.app/', img:IMG.stacking, pos:0, weight:'800', keepCase:true, mods:[
+    {title:'Album photo', url:'https://stacking-projective.lovable.app/postures/projects', img:IMG.album, pos:1},
+    {title:'Postures de travail', url:'https://stacking-projective.lovable.app/postures', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/g3-m1-6e69b375.jpg', pos:3},
+    {title:'Diaporama', url:'https://stacking-projective.lovable.app/postures/diaporama', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/g3-m2-ccf2f4ac.jpg', pos:2}]},
+  {id:'g2', title:'Base de données', url:'https://projective-data.lovable.app/projetscount', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/mxgkatwh-prcwyp.jpg', sq:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/mxgk9i7s-99wvir.jpg', pos:4, weight:'800', keepCase:true, mods:[
+    {title:'Bibliothèque PJV', url:'https://projective-data.lovable.app/manifeste', img:IMG.pjv, sq:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/mxgcjyf0-o41amy.jpg', pos:5},
+    {title:'Pointage', url:'https://projective-data.lovable.app/projetspoint', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/mxgjy9fw-6w33c8.jpg', pos:7},
+    {title:'Eval RSE', url:'https://projective-data.lovable.app/rse', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/mxgjy4fw-6n5cl7.jpg', pos:6}]},
+  {id:'g1', title:'Plannif BE', url:'https://projective-planning.lovable.app/gantt', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/g1-7b37b69c.jpg', pos:8, weight:'800', keepCase:true, mods:[
+    {title:'Plans de charge', url:'https://projective-planning.lovable.app/plans-de-charge', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/mxgpvh2j-qe16p4.jpg', pos:10},
+    {title:'Planning hebdo', url:'https://projective-planning.lovable.app/hebdo', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/g1-m1-9927832c.jpg', pos:9},
+    {title:'WU', url:'https://projective-planning.lovable.app/warmup', img:'https://ghwmleyulgkfeyyubisj.supabase.co/storage/v1/object/public/lanceur/g1-m2-3d9291fb.jpg', pos:11}]}
 ];
 const KEY='projective-lanceur-v1';
 /* Supabase (optionnel) : renseigner l'URL et la clé publique pour partager la config entre postes */
