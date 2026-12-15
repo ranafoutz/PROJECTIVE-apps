@@ -332,8 +332,13 @@ const SB_URL='https://ghwmleyulgkfeyyubisj.supabase.co';   // projet Supabase «
 const SB_KEY='sb_publishable_XXCAmKABjEqj6CCFwm5qDg_BZaoihPG';   // clé publique (faite pour être dans le site)
 const sb = SB_URL && SB_KEY;
 async function sbLoad(){
-  const r=await fetch(SB_URL+'/rest/v1/lanceur_config?id=eq.1&select=data',{headers:{apikey:SB_KEY},cache:'no-store'});
-  const j=await r.json(); return j[0]?.data || null;
+  // délai maximum 8 s : sur un réseau quasi mort on abandonne en silence (la copie locale reste affichée)
+  const ac=new AbortController(), to=setTimeout(()=>ac.abort(),8000);
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/lanceur_config?id=eq.1&select=data',{headers:{apikey:SB_KEY},cache:'no-store',signal:ac.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json(); return j[0]?.data || null;
+  } finally { clearTimeout(to); }
 }
 async function sbSave(d){
   await fetch(SB_URL+'/rest/v1/lanceur_config',{method:'POST',
@@ -342,7 +347,8 @@ async function sbSave(d){
 }
 const BLANK='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#f6dbe8"/></svg>');
 let data;
-try{ data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(DEFAULT); }catch(e){ data = structuredClone(DEFAULT); }
+let HAD_LOCAL=false;   // vrai si cet appareil a déjà une copie de la config (donc rien à attendre)
+try{ HAD_LOCAL=!!localStorage.getItem(KEY); data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(DEFAULT); }catch(e){ data = structuredClone(DEFAULT); }
 const save=()=>{
   try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){ console.warn('Sauvegarde locale impossible', e); }
   if(sb) sbSave(data).catch(e=>console.warn('Sauvegarde Supabase impossible', e));
@@ -702,17 +708,33 @@ edge.addEventListener('touchend',()=>{ sx=null; });
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1 || (e.scale&&e.scale!==1)) e.preventDefault(); },{passive:false});
 let lastTap=0; document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lastTap<300 && e.target.closest && !e.target.closest('input,textarea,select')) e.preventDefault(); lastTap=n; },{passive:false});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
-/* Avec Supabase : on attend la version partagée (1,5 s max) avant d'afficher, pour ne jamais montrer
-   d'anciennes images ou d'anciens titres qui seraient remplacés une seconde plus tard. */
+/* Chargement « instantané + mise à jour discrète » :
+   - appareil qui a déjà une copie : on affiche TOUT DE SUITE cette copie (même sans réseau),
+     puis on interroge Supabase en arrière-plan ;
+   - on ne redessine que si la config partagée est réellement différente, et seulement après avoir
+     préchargé les nouvelles images : pas de clignotement ni de double affichage ;
+   - tout premier lancement (aucune copie) : on attend la version partagée 1,5 s max, comme avant. */
+const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const preload=urls=>Promise.all(urls.map(u=>new Promise(ok=>{ const i=new Image(); i.onload=i.onerror=()=>ok(); i.src=u; })));
+const imgsOf=d=>(d||[]).flatMap(g=>[g.img,...(g.mods||[]).map(m=>m.img)]).filter(u=>u&&!/^data:/.test(u));
 if(sb){
-  document.body.classList.add('wait');
-  const show=()=>{ document.body.classList.remove('wait'); };
-  const t=setTimeout(()=>{ render(); show(); },1500);
-  sbLoad().then(d=>{
-    if(Array.isArray(d)){ data=d; try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} }
-    else sbSave(data).catch(()=>{});   // base encore vide : on y met la config de cet appareil
-    clearTimeout(t); render(); show();
-  }).catch(e=>{ console.warn('Lecture Supabase impossible', e); clearTimeout(t); render(); show(); });
+  const first=!HAD_LOCAL;
+  if(first) document.body.classList.add('wait'); else render();
+  const show=()=>document.body.classList.remove('wait');
+  const t=first?setTimeout(()=>{ render(); show(); },1500):null;
+  sbLoad().then(async d=>{
+    if(Array.isArray(d)){
+      if(!first && sameData(d,data)) return;                      // rien de neuf : on ne touche à rien
+      if(!first){
+        const old=new Set(imgsOf(data));
+        await Promise.race([preload(imgsOf(d).filter(u=>!old.has(u))), new Promise(r=>setTimeout(r,2500))]);
+        if(document.body.classList.contains('editing')) return;   // on ne redessine pas sous les doigts de l'éditeur
+      }
+      data=d; try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}
+      if(!first) render();
+    } else sbSave(data).catch(()=>{});                             // base encore vide : on y met la config de cet appareil
+    if(first){ clearTimeout(t); render(); show(); }
+  }).catch(e=>{ console.warn('Lecture Supabase impossible (copie locale gardée)', e); if(first){ clearTimeout(t); render(); show(); } });
 } else render();
 </script>
 <script>
