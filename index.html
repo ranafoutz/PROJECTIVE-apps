@@ -164,9 +164,9 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
   @media not ((orientation:portrait) and (max-width:900px)){
     body>.group.apps{width:100%;min-height:100vh;justify-content:center;align-items:center;padding:60px 24px 90px;box-sizing:border-box}
-    /* ordinateur : grille 6 colonnes × 2 lignes, remplie ligne par ligne */
-    .apps .grid{grid-auto-flow:row;grid-template-columns:repeat(6,96px);grid-template-rows:none;gap:30px 28px;width:auto}
-    .apps .ico .l{font-size:12px}
+    /* ordinateur : grille 4 colonnes × 3 lignes (une ligne par app), taille proportionnelle à l'écran */
+    .apps .grid{--s:min(15vh,15vw);grid-auto-flow:row;grid-template-columns:repeat(4,var(--s));grid-template-rows:none;gap:calc(var(--s)*.22) calc(var(--s)*.26);width:auto;padding:0}
+    .apps .ico .l{font-size:clamp(9.5px,calc(var(--s)*.1),13px)}
   }
   /* ordinateur : chevron en bas d'écran → page des adresses */
   #chev{display:none}
