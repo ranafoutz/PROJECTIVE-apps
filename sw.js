@@ -12,7 +12,7 @@ const PRECACHE = [
   '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/icons/favicon-16.png',
   '/img/logo.webp', '/img/arcade.webp', '/img/album.jpg', '/img/bdd.jpg', '/img/hebdo.jpg',
   '/img/pdc1.jpg', '/img/pdc2.jpg', '/img/pdc3.jpg', '/img/pjv.jpg', '/img/plannif.jpg',
-  '/img/pointage.jpg', '/img/postures.jpg', '/img/diaporama.jpg', '/img/rse.jpg', '/img/stacking.jpg'
+  '/img/pointage.jpg', '/img/postures.jpg', '/img/diaporama.jpg', '/img/postures-v2.jpg', '/img/rse.jpg', '/img/stacking.jpg'
 ];
 
 self.addEventListener('install', e => {
