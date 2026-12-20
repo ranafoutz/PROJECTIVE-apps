@@ -611,6 +611,13 @@ twoStep(document.getElementById('rst'),'Tout effacer ? Re-clique',()=>{ data=str
 // app installée OU écran tactile (téléphone, tablette) : sur ordinateur, les sites restent dans un nouvel onglet
 const INAPP = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true || matchMedia('(pointer: coarse)').matches;
 const frm=document.getElementById('frm'), fband=document.getElementById('fband'), edge=document.getElementById('edge'), frames=new Map();
+// Stacking et Plannif BE : leur haut d'écran est blanc, on force le blanc dans la zone de l'encoche
+// (quelle que soit la couleur qu'elles envoient). Les autres apps gardent la couleur qu'elles envoient.
+const BAND_BLANC=['stacking-projective.lovable.app','projective-planning.lovable.app'];
+function bandColor(f){
+  let h=''; try{ h=new URL(f.src).hostname; }catch(_){}
+  return BAND_BLANC.includes(h) ? '#fff' : (f.dataset.safe||'transparent');
+}
 function openFrame(url){
   const key=new URL(url).origin+new URL(url).pathname;
   let f=frames.get(key);
@@ -621,7 +628,7 @@ function openFrame(url){
     if(frames.size>6){ const [k,old]=frames.entries().next().value; old.remove(); frames.delete(k); }   // 6 sites gardés en mémoire max
   }
   frames.forEach(x=>x.classList.toggle('on',x===f));
-  fband.style.background=f.dataset.safe||'transparent';
+  fband.style.background=bandColor(f);
   try{ f.contentWindow.postMessage({type:'projective-safe-ping'},'*'); }catch(_){}
   if(frm.hidden) history.pushState({frame:1},'');
   frm.hidden=false; frm.dataset.url=url;
@@ -631,7 +638,7 @@ function openFrame(url){
 // l'app affichée dans le cadre donne la couleur de son menu : le lanceur peint la zone de l'encoche avec (au-dessus du cadre)
 addEventListener('message',e=>{
   const d=e.data; if(!d||d.type!=='projective-safe'||typeof d.color!=='string') return;
-  for(const f of frames.values()) if(f.contentWindow===e.source){ f.dataset.safe=d.color; if(f.classList.contains('on')) fband.style.background=d.color; }
+  for(const f of frames.values()) if(f.contentWindow===e.source){ f.dataset.safe=d.color; if(f.classList.contains('on')) fband.style.background=bandColor(f); }
 });
 addEventListener('message',e=>{
   const d=e.data; if(!d||d.type!=='projective-home') return;
